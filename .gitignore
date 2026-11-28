@@ -1,0 +1,13 @@
+# Foundry build output
+tradeguard/out/
+tradeguard/cache/
+tradeguard/broadcast/
+
+# local secrets
+*.env
+.env
+tradeguard/.env
+
+# OS noise
+.DS_Store
+Thumbs.db

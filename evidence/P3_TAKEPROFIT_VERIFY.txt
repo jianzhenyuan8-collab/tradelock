@@ -1,0 +1,53 @@
+﻿[PASS] Vault.positions(1): ['0', '0', '11682129', False]
+[PASS] Vault.freeUsdc(): ['111682129']
+[PASS] Vault.activeCount(): ['0']
+[PASS] Vault.nextPositionId(): ['2']
+[PASS] Vault tUSDC balance: ['111682129']
+[PASS] Risk.consecutiveLosses(): ['0']
+[PASS] Risk.locked(): [False]
+[PASS] Risk.lossToday(): ['0']
+[PASS] Risk.opensToday(): ['1']
+[PASS] Reactive.slotPlusOne(1): ['0']
+[PASS] Reactive debt: ['0']
+[PASS] Proxy debt(Callback): ['0']
+[PASS] Sync tx status: '0x1'
+[PASS] Sync tx block: 12225673
+[PASS] Sync logIndex: 50
+[PASS] Sync reserve0: 16000000000
+[PASS] Sync reserve1: 100000000000000000000000
+[PASS] WatchOpened tx status: '0x1'
+[PASS] WatchOpened entryPriceE6: 100500
+[PASS] WatchOpened refEventIndex: 108
+[PASS] WatchOpened refTx: '0xac0ba6642ff236e93a8ec9553a099090c2535ec90134a72b44086f134c8d9321'
+[PASS] Lasna request tx status: '0x1'
+[PASS] Lasna request refEventIndex: 50
+[PASS] Lasna request refTx: '0x095a1dd430f1ec5bd302b209cd4c03ed536b6c7427931621e1969ed105416608'
+[PASS] CallbackRequested priceE6: 160000
+[PASS] CallbackRequested source tx: '0x095a1dd430f1ec5bd302b209cd4c03ed536b6c7427931621e1969ed105416608'
+[PASS] CallbackRequested source logIndex: 50
+[PASS] Callback tx status: '0x1'
+[PASS] Callback tx block: 12225674
+[PASS] PositionReduced amount: 199003187643838186655
+[PASS] PositionReduced received: 31682129
+[PASS] PositionReduced delta: 11682129
+[PASS] PositionClosed totalPnl: 11682129
+[PASS] ExitRecorded realizedDelta: 11682129
+[PASS] ExitRecorded finalClose: 1
+[PASS] ExitRecorded positionPnl: 11682129
+[PASS] ExitRecorded dailyLoss: 0
+[PASS] ExitRecorded streak: 0
+[PASS] ExitSucceeded priceE6: 160000
+[PASS] ExitSucceeded remaining: 199003187643838186655
+[PASS] WatchClosed tx status: '0x1'
+[PASS] WatchClosed refEventIndex: 662
+[PASS] WatchClosed refTx: '0x011ead4e1357a0d24b64ab561df1d203c52c3cdd0aedd9ff93045dcd133d9795'
+[PASS] Second request refEventIndex: 659
+[PASS] Second request refTx: '0x011ead4e1357a0d24b64ab561df1d203c52c3cdd0aedd9ff93045dcd133d9795'
+[PASS] Second request priceE6: 159366
+[PASS] Second request source tx: '0x011ead4e1357a0d24b64ab561df1d203c52c3cdd0aedd9ff93045dcd133d9795'
+[PASS] Second request source logIndex: 659
+[PASS] Second callback status: '0x1'
+[PASS] ExitSkipped priceE6: 159366
+[PASS] ExitSkipped remaining: 0
+
+RESULT: PASS - position 1 take-profit was executed by the Sepolia callback
