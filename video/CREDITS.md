@@ -57,6 +57,13 @@ screenshot. The three exit/callback receipts shown in the film come from the P3 
 - Inter, JetBrains Mono, Space Grotesk — SIL OFL.
 - Segoe UI / Consolas — Windows system fonts used for the UI.
 
+## Film variants
+
+| File | Description |
+| --- | --- |
+| `final_TradeLock_108s.mp4` | Verified cut: English burned-in captions, real receipts in the evidence act |
+| `final_TradeLock_108s_bilingual.mp4` | Chinese/English burned-in variant, produced from a separate scene project; its evidence act keeps on-screen `SAMPLE` identifiers, so it is a presentation variant only. Matching subtitles: `final_TradeLock_108s_bilingual.srt` |
+
 ## Licence of the film itself
 
 The film and its stills are published here for demonstration purposes as part of the TradeLock

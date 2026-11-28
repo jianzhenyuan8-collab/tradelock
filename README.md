@@ -17,6 +17,13 @@ pool is a self-built V2-compatible test double, and nothing is audited.
 ▶ **[Watch the 108-second film](video/final_TradeLock_108s.mp4)** (1920×1080, 30 fps, English VO,
 burned-in English captions; Chinese subtitles in `video/captions.zh.srt`).
 
+A **bilingual cut** (Chinese and English burned in) is also included:
+[`video/final_TradeLock_108s_bilingual.mp4`](video/final_TradeLock_108s_bilingual.mp4), with the
+matching [`final_TradeLock_108s_bilingual.srt`](video/final_TradeLock_108s_bilingual.srt). Its
+evidence act uses on-screen `SAMPLE` identifiers instead of the real receipts (see
+[`video/CREDITS.md`](video/CREDITS.md)), so it is a presentation variant — the cut above is the
+receipt-accurate master.
+
 ## How it works
 
 ```mermaid
@@ -113,9 +120,10 @@ true peak −3.1 dBTP. QA record: [`video/QA.md`](video/QA.md); music, SFX and v
 
 **Truth boundary.** The 3:12 AM / $5,000 → $4,400 opening is a scenario simulation and is labelled
 as such in the film. Only the receipts in the table above are presented as on-chain facts. The
-film's "discipline lock" frame stays `PENDING` by design: what the testnet run proves is
-automatic exit plus a loss-streak lock that blocks *new positions* — not click-level blocking of a
-real brokerage app.
+bilingual cut's evidence act uses `SAMPLE` identifiers (labelled on screen) and is not the
+receipt-accurate master. The film's "discipline lock" frame stays `PENDING` by design: what the
+testnet run proves is automatic exit plus a loss-streak lock that blocks *new positions* — not
+click-level blocking of a real brokerage app.
 
 ## Scope and limits
 
