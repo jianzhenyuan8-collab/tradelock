@@ -130,6 +130,6 @@ real brokerage app.
 
 ## License
 
-Code is [MIT](LICENSE). Third-party libraries keep their own licences (forge-std: MIT/Apache-2.0;
-reactive-lib-omni: see upstream). Film assets are credited in
-[`video/CREDITS.md`](video/CREDITS.md), including the CC-BY music and SFX.
+Code is [MIT](LICENSE). Third-party libraries and film assets keep their own licences — see
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and [`video/CREDITS.md`](video/CREDITS.md),
+including the CC-BY music and SFX.
