@@ -53,7 +53,7 @@
 
 - `python evidence/p3_verify_takeprofit.py` — 2026-11-28 05:02 时点运行全部断言通过（其中的余额/风险读回是当时快照）；输出保存在 `evidence/P3_TAKEPROFIT_VERIFY.txt`。当前最终状态以 `p3_verify_final.py` 为准。
 - `python evidence/p3_verify_final.py` — 最终状态、失败交易与 trace 全部通过；输出在 `evidence/P3_FINAL_VERIFY.txt`。
-- `cd tradeguard && forge test --summary` — 本地 **13/13** 通过（Solidity 0.8.29）。
+- `cd tradeguard && forge test --summary` — 本地 **14/14** 通过（Solidity 0.8.29）。
 - 部署证据：`deployments/SEPOLIA_CORE.md`、`LASNA_REACTIVE.md`、`SEPOLIA_CALLBACK.md`。
 - 过程证据：`DEMO_EVIDENCE.md`、`PHASE_STATUS.md`、`evidence/P3_DAY1.md`、`evidence/P3_LOSS_LOCK.md`。
 

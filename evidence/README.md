@@ -4,7 +4,9 @@
 
 | 文件 | 内容 |
 | --- | --- |
-| `LOCAL_TEST_REPORT.md` | 本地 Foundry 13/13 测试报告 |
+| `LOCAL_TEST_REPORT.md` | 本地 Foundry 14/14 测试报告 |
+| `forge-test.png` | `forge test --summary` 14/14 通过的截图 |
+| `forge-test.txt` | `forge test --summary` 原始输出 |
 | `CHAIN_PREFLIGHT.md` | Lasna/Sepolia 链 ID、System/Proxy 字节码预检 |
 | `WALLET_PREFLIGHT.md` | 测试钱包公开地址与无广播预演记录 |
 | `P3_TAKEPROFIT.md` | 仓位 1 独立止盈三段链路、重复回调幂等与状态读回 |

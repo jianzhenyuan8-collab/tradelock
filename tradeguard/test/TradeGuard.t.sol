@@ -380,6 +380,22 @@ contract TradeGuardTest is Test {
         vault.openPosition(1);
     }
 
+    function testMaxActivePositionsCapsTotalExposure() public {
+        usdc.mint(USER, 400e6);
+        vm.prank(USER);
+        usdc.approve(address(vault), 400e6);
+        vm.prank(USER);
+        vault.deposit(400e6);
+        for (uint256 i; i < 16; i++) {
+            if (i != 0 && i % 3 == 0) vm.warp(block.timestamp + 1 days);
+            _open();
+        }
+        assertEq(vault.activeCount(), 16);
+        vm.prank(USER);
+        vm.expectRevert(TradeGuardVault.TooManyPositions.selector);
+        vault.openPosition(1);
+    }
+
     function testReactiveRejectsForeignAndDuplicateSync() public {
         _open();
         pair.rebalance(9_000e6, 100_000e18);

@@ -1,0 +1,25 @@
+﻿No files changed, compilation skipped
+
+Ran 14 tests for test/TradeGuard.t.sol:TradeGuardTest
+[PASS] testCallbackSlippageFailureLeavesPositionOpen() (gas: 949937)
+[PASS] testDailyLossCapAndInKindExit() (gas: 901701)
+[PASS] testFullDemoSequenceAcrossTwoDays() (gas: 3720780)
+[PASS] testInsufficientBalanceDailyLimitAndRouterBypass() (gas: 1479445)
+[PASS] testLockedAllowsReductionCloseAndWithdrawal() (gas: 2634511)
+[PASS] testMaxActivePositionsCapsTotalExposure() (gas: 6211404)
+[PASS] testOpeningAndManualExitSlippage() (gas: 584145)
+[PASS] testPriceReversalSkipsExit() (gas: 969185)
+[PASS] testReactiveRejectsForeignAndDuplicateSync() (gas: 867163)
+[PASS] testRealEmittedLogsDriveSubscriptions() (gas: 1596147)
+[PASS] testRepeatedCallbackSellsOnce() (gas: 1144292)
+[PASS] testSubscriptionsAndAuthentication() (gas: 173105)
+[PASS] testTakeProfitCallbackIndependent() (gas: 1029733)
+[PASS] testTwoLossesLockThirdOpen() (gas: 1861487)
+Suite result: ok. 14 passed; 0 failed; 0 skipped; finished in 7.38ms (47.49ms CPU time)
+
+╭----------------+--------+--------+---------╮
+| Test Suite     | Passed | Failed | Skipped |
++============================================+
+| TradeGuardTest | 14     | 0      | 0       |
+╰----------------+--------+--------+---------╯
+

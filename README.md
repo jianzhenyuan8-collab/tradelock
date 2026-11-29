@@ -48,12 +48,20 @@ The Reactive side subscribes to `PositionOpened`, `PositionClosed` and pool `Syn
 callback authenticates both the Omni proxy and the Reactive sender, then re-reads the position and
 pool state before selling — a stale or duplicated callback cannot force an exit twice.
 
+## Safety rails（三条基本保护）
+
+| Protection | Where it lives | Test that proves it |
+| --- | --- | --- |
+| **只在该触发时触发；只认指定地址** | `TradeGuardReactive` 只订阅 Sepolia 的 Vault 与固定 pool/topic，并校验 `chainId` / `contractAddress` / `topic0` / `opCode` / `data.length`；`TradeGuardCallback` 同时校验 Omni Proxy 与 Reactive sender；`TradeGuardVault.exitFromCallback` 再查 90% / 150% 阈值 | `testSubscriptionsAndAuthentication`、`testReactiveRejectsForeignAndDuplicateSync`、`testPriceReversalSkipsExit` |
+| **同一件事不做两次** | Reactive 用 `processedLog[keccak(chainId, source, txHash, logIndex)]` 去重；Vault 平仓后 `active=false`，重复 callback 走 `ExitSkipped`，不会二次卖出 | `testReactiveRejectsForeignAndDuplicateSync`、`testRepeatedCallbackSellsOnce` |
+| **金额上限** | 单次开仓固定 `TRADE_USDC = 20e6`；同时最多 `MAX_ACTIVE = 16` 个仓位（敞口 ≤ 320 tUSDC）；每天最多 3 次（≤ 60 tUSDC）；日亏损预算 5 tUSDC；callback 只接受 `positionId`，不能指定金额或收款地址 | `testOpeningAndManualExitSlippage`、`testInsufficientBalanceDailyLimitAndRouterBypass`、`testDailyLossCapAndInKindExit`、`testTwoLossesLockThirdOpen`、`testMaxActivePositionsCapsTotalExposure` |
+
 ## What is in this repository
 
 ```
 tradeguard/          Foundry project: contracts, tests, deploy scripts (vendored deps, no submodules)
   src/               TradeGuardVault, TradeGuardReactive, TradeGuardCallback, RiskManager, test tokens/pool
-  test/              TradeGuard.t.sol — 13 local tests
+  test/              TradeGuard.t.sol — 14 local tests
   script/            Deploy.s.sol (Sepolia + Lasna, hard-stops on other chains)
 deployments/         Deployed addresses and binding parameters
 docs/                P0 security/API audit, testnet runbook
@@ -100,11 +108,15 @@ forge build
 forge test --summary
 ```
 
-Solidity 0.8.29, Cancun EVM. The local suite is **13/13 passing**; it covers Omni-style
+Solidity 0.8.29, Cancun EVM. The local suite is **14/14 passing**; it covers Omni-style
 subscriptions, dual callback authentication, two consecutive loss callbacks, the rejected third
 open, take-profit, duplicate callbacks, slippage failures, the daily-open limit, the daily
 pre-trade loss budget, and in-kind exit. Tests run against mock Omni system/proxy contracts in one
 local EVM — they do not substitute for a testnet run.
+
+![forge test --summary: 14 passed, 0 failed](evidence/forge-test.png)
+
+*Actual `forge test --summary` output, captured on 2026-11-29.*
 
 Deployment steps and required environment variables are in
 [`docs/TESTNET_RUNBOOK.md`](docs/TESTNET_RUNBOOK.md); the deploy script refuses any chain other
@@ -124,6 +136,14 @@ bilingual cut's evidence act uses `SAMPLE` identifiers (labelled on screen) and 
 receipt-accurate master. The film's "discipline lock" frame stays `PENDING` by design: what the
 testnet run proves is automatic exit plus a loss-streak lock that blocks *new positions* — not
 click-level blocking of a real brokerage app.
+
+## 出问题怎么办（When things go wrong）
+
+- **Reactive 侧余额用完，自动化会停**：`TradeGuardReactive` 在 Lasna 用 lREACT 支付 `react()`。余额不足时系统记 `debt`，后续事件不再投递，等于自动停。向 `0x87CAb0b71dbE4514e9232a2494fC1B2fb9de24dF` 转 lREACT 即恢复；停机期间漏掉的源事件不会自动补发，等下一次 `Sync`，或由 owner 手动 `closePosition`。
+- **目标链回调合约没 ETH**：`TradeGuardCallback` 自己付 callback gas。余额不足时回调交易失败，仓位保持 open。向 Sepolia 的 `0x079B95Ed4721fCAccB327d71a4fa51FcCed5A080` 转测试 ETH；用官方 Proxy `0xAa14d9Cd0f788Ca23d11805986C1d8bd035D23b4` 的 `debt(callback)` 查欠费。失败的那一次不会自动重试，等下一次 `Sync` 或手动平仓。
+- **目标链动作失败**：`executeExit` 用 `try/catch` 包住 Vault。滑点超过 3%、价格回到 90%–150% 区间、仓位已平，都只发 `ExitFailed` / `ExitSkipped`，回调交易本身不回滚，也不会二次卖出；owner 仍可 `closePosition` / `reducePosition` / `withdrawPositionInKind`。
+- **重复或伪造事件**：只接受订阅的 Vault/pool 和固定 topic；同一 `(chainId, source, txHash, logIndex)` 只处理一次；重复 callback 第二次 `ExitSkipped`。见 `testReactiveRejectsForeignAndDuplicateSync`、`testRepeatedCallbackSellsOnce`。
+- **额度用尽**：`DailyOpenLimit` / `DailyLossLimit` 在下一个 UTC 日重置；`LossStreakLock` 是永久的，当前 MVP 没有解锁函数，只能平仓/提款，恢复交易要重新部署一套 RiskManager/Vault；`TooManyPositions` 需要先平掉一个仓位。
 
 ## Scope and limits
 
