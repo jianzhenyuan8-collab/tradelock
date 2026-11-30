@@ -33,7 +33,8 @@ contract DeploySepoliaCore is SignedScript {
         TestToken usdc = new TestToken("TEST USDC - NO VALUE", "tUSDC", 6, user);
         TestToken meme = new TestToken("TEST MEME - NO VALUE", "tMEME", 18, user);
         TestV2Pair pair = new TestV2Pair(address(usdc), address(meme), user);
-        RiskManager risk = new RiskManager(user);
+        uint256 cooldown = vm.envOr("TRADEGUARD_COOLDOWN", uint256(1 days));
+        RiskManager risk = new RiskManager(user, cooldown);
         TradeGuardVault vault =
             new TradeGuardVault(user, IERC20(address(usdc)), IERC20(address(meme)), IV2Pair(address(pair)), risk);
         risk.bindVault(address(vault));
@@ -49,6 +50,7 @@ contract DeploySepoliaCore is SignedScript {
         console.log("TEST_MEME=", address(meme));
         console.log("TEST_V2_PAIR=", address(pair));
         console.log("RISK_MANAGER=", address(risk));
+        console.log("RISK_COOLDOWN=", cooldown);
         console.log("TRADEGUARD_VAULT=", address(vault));
     }
 }

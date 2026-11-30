@@ -61,7 +61,7 @@ pool state before selling — a stale or duplicated callback cannot force an exi
 ```
 tradeguard/          Foundry project: contracts, tests, deploy scripts (vendored deps, no submodules)
   src/               TradeGuardVault, TradeGuardReactive, TradeGuardCallback, RiskManager, test tokens/pool
-  test/              TradeGuard.t.sol — 23 local tests after P1/P2
+  test/              TradeGuard.t.sol — 24 local tests after P1/P2/cooldown
   script/            Deploy.s.sol (Sepolia + Lasna, hard-stops on other chains)
 deployments/         Deployed addresses and binding parameters
   demo/              Fresh demo deployment template — PENDING signing key
@@ -90,7 +90,7 @@ Screenshots: [`frontend/screenshots/account-1440.png`](frontend/screenshots/acco
 
 ## Fresh demo status (P4/P5)
 
-- The old deployment remains permanently locked with `freeUsdc=0`; it is not reused.
+- The old deployment remains permanently locked with `freeUsdc=0`; it is not reused. The **new source** has a 24h cooldown (deploy-configurable) and needs a fresh deployment to demonstrate it.
 - No new deployment addresses or tx hashes are invented. The current workspace has no signing key/password for a new instance.
 - Operator runbook: [`docs/DEMO_RUNBOOK.md`](docs/DEMO_RUNBOOK.md).
 - Address template: [`deployments/demo/README.md`](deployments/demo/README.md).
@@ -121,7 +121,7 @@ All links below are real testnet transactions.
 | 1 | Independent take-profit callback | Position 1 closed, **+11.682129 tUSDC** | [source](https://sepolia.etherscan.io/tx/0x095a1dd430f1ec5bd302b209cd4c03ed536b6c7427931621e1969ed105416608) → [Lasna](https://lasna.reactscan.net/tx/0xc3ee9f90c67a1e2c9262e233c3745128d96e42cc260441f8c97f2c2ed021242d) → [callback](https://sepolia.etherscan.io/tx/0x011ead4e1357a0d24b64ab561df1d203c52c3cdd0aedd9ff93045dcd133d9795) |
 | 2 | First losing position auto-exit | Position 3 closed, **−2.178803 tUSDC** | [source](https://sepolia.etherscan.io/tx/0x6f8d43f0eaf4d20d3bca7e8ae3d7a8dae7eca921697c904dbeb463f5241b9218) → [Lasna](https://lasna.reactscan.net/tx/0xd7bd4d1a288d407fea67751e10b74e0444928ce99d8d54a8a249672445cb7a04) → [callback](https://sepolia.etherscan.io/tx/0xd53db9faa9c50a486cd77320b1dbeac483128bcb8e8f5f88534d0dc7017cf3dc) |
 | 3 | Second losing position auto-exit | Position 4 closed, **−2.319821 tUSDC** | same seed → [callback](https://sepolia.etherscan.io/tx/0x19a1708b8c93894199d1515c2df6de1312081e98b2400b6004c8ed98c7e4f351) |
-| 4 | Loss-streak lock armed | `locked=true`, `consecutiveLosses=2`, `lossToday=4498624` | `Locked(2)` in callback above |
+| 4 | Loss-streak cooldown armed | old deployment `locked=true`; new source `lockUntil = now + cooldown` | `Locked(2)` in callback above; old deployment is historical |
 | 5 | Third open rejected on-chain | `status=0`, gas 48,925, `LossStreakLock()` | [failed tx](https://sepolia.etherscan.io/tx/0x0119a5542a200bfecca07dbf8fc6ddaab1e0b3d875b5851b57dd0c70877086c7) |
 | 6 | Safe exit while locked | Position 2 closed **+5.215520 tUSDC**, `freeUsdc=0` | [close](https://sepolia.etherscan.io/tx/0xb2293eef94ab75507139c5d0e2c2bf1c98bdf6a3d97c1692d07a2db6c809da18) / [withdraw](https://sepolia.etherscan.io/tx/0x142d9b81ea5edd188f22498afb84b6894e4b0afa72e2a718384416f433e12d05) |
 
@@ -137,14 +137,14 @@ forge build
 forge test --summary
 ```
 
-Solidity 0.8.29, Cancun EVM. The local suite is **23/23 passing** after P1/P2; it covers Omni-style
+Solidity 0.8.29, Cancun EVM. The local suite is **24/24 passing** after P1/P2 plus the cooldown change; it covers Omni-style
 subscriptions, dual callback authentication, two consecutive loss callbacks, the rejected third
-open, take-profit, duplicate callbacks, slippage failures and retry, the daily-open limit, the daily
+open, cooldown expiry, take-profit, duplicate callbacks, slippage failures and retry, the daily-open limit, the daily
 pre-trade loss budget, partial-exit cost basis, token order/decimals, and in-kind exit. Tests run
 against mock Omni system/proxy contracts in one local EVM — they do not substitute for a testnet run.
 
 Current report: [`evidence/P1_P2_TEST_REPORT.md`](evidence/P1_P2_TEST_REPORT.md). The older
-`evidence/forge-test.png` is the historical 14-test baseline, not the current 23-test run.
+`evidence/forge-test.png` is the historical 14-test baseline, not the current 24-test run.
 
 Deployment steps and required environment variables are in
 [`docs/TESTNET_RUNBOOK.md`](docs/TESTNET_RUNBOOK.md); the deploy script refuses any chain other
@@ -175,7 +175,7 @@ click-level blocking of a real brokerage app.
 - **目标链回调合约没 ETH**：`TradeGuardCallback` 自己付 callback gas。余额不足时回调交易失败，仓位保持 open。向 Sepolia 的 `0x079B95Ed4721fCAccB327d71a4fa51FcCed5A080` 转测试 ETH；用官方 Proxy `0xAa14d9Cd0f788Ca23d11805986C1d8bd035D23b4` 的 `debt(callback)` 查欠费。失败的那一次不会自动重试，等下一次 `Sync` 或手动平仓。
 - **目标链动作失败**：`executeExit` 用 `try/catch` 包住 Vault。滑点超过 3%、价格回到 90%–150% 区间、仓位已平，都只发 `ExitFailed` / `ExitSkipped`，回调交易本身不回滚，也不会二次卖出；owner 仍可 `closePosition` / `reducePosition` / `withdrawPositionInKind`。
 - **重复或伪造事件**：只接受订阅的 Vault/pool 和固定 topic；同一 `(chainId, source, txHash, logIndex)` 只处理一次；重复 callback 第二次 `ExitSkipped`。见 `testReactiveRejectsForeignAndDuplicateSync`、`testRepeatedCallbackSellsOnce`。
-- **额度用尽**：`DailyOpenLimit` / `DailyLossLimit` 在下一个 UTC 日重置；`LossStreakLock` 是永久的，当前 MVP 没有解锁函数，只能平仓/提款，恢复交易要重新部署一套 RiskManager/Vault；`TooManyPositions` 需要先平掉一个仓位。
+- **额度用尽**：`DailyOpenLimit` / `DailyLossLimit` 在下一个 UTC 日重置；两连亏进入 **24 小时冷静期**（新 RiskManager 由部署参数配置，默认 1 day），冷静期内 `LossStreakLock` 拒绝新开仓，冷静期结束后下一笔开仓会清零 streak 并恢复；旧部署是永久锁定，不能复用。`TooManyPositions` 需要先平掉一个仓位。
 
 ## Scope and limits
 
@@ -185,7 +185,7 @@ click-level blocking of a real brokerage app.
 - The 5 tUSDC daily figure is a **pre-trade loss budget**: an open is rejected when realised losses
   plus the planned 2 tUSDC stop would exceed it. Price gaps and slippage can still push a realised
   loss past 5 tUSDC; exits are never blocked to enforce the budget.
-- 3 opens per UTC day, 20 tUSDC each; two closed losing positions permanently block new opens.
+- 3 opens per UTC day, 20 tUSDC each; two closed losing positions start a **24-hour cooldown** (deploy-configurable; old deployment is permanently locked).
 - Not audited. This is a hackathon-grade prototype, not production infrastructure.
 
 ## License

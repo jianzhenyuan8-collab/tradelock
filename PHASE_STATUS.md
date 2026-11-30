@@ -5,8 +5,9 @@ Updated: 2026-11-30 (Asia/Shanghai)
 | Phase | Status | Evidence |
 | --- | --- | --- |
 | P0 Audit | complete | `docs/ENGINEERING_AUDIT.md`; `forge build`; baseline 14/14 |
-| P1 Security tests | complete | `tradeguard/test/TradeGuard.t.sol`; `docs/SECURITY_MATRIX.md`; 23/23 |
+| P1 Security tests | complete | `tradeguard/test/TradeGuard.t.sol`; `docs/SECURITY_MATRIX.md`; 24/24 |
 | P2 Price/execution | complete (documented + tested) | `docs/SECURITY_MATRIX.md`; price/PnL tests |
+| P2.5 Cooldown | complete in source, not deployed | `RiskManager.cooldown/lockUntil`; `testCooldownExpiresAndAllowsOpen`; frontend cooldown UI |
 | P3 Frontend | complete (read-only QA; wallet write path not executed) | `frontend/`; React/Vite; direct chain reads; screenshots |
 | P4 Fresh demo deploy | blocked pending signing key + test funds | existing deployment is locked; no key/password in repo |
 | P5 Real recording | pending P4 | `docs/DEMO_RUNBOOK.md`; no fake recording |
@@ -26,5 +27,5 @@ Updated: 2026-11-30 (Asia/Shanghai)
 cd tradeguard
 forge build
 forge test --summary
-# 23 passed, 0 failed
+# 24 passed, 0 failed
 ```

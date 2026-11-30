@@ -131,6 +131,19 @@ export default function App() {
         account ? usdc.balanceOf(account) : Promise.resolve(null),
       ]);
 
+      // Older deployments have a permanent bool lock and no cooldown getters.
+      // Keep the wallet UI usable against them, but show the legacy state honestly.
+      let cooldown = null;
+      let lockUntil = null;
+      try {
+        const [cooldownValue, lockUntilValue] = await Promise.all([risk.cooldown(), risk.lockUntil()]);
+        cooldown = cooldownValue;
+        lockUntil = lockUntilValue;
+      } catch {
+        cooldown = null;
+        lockUntil = null;
+      }
+
       const next = Number(nextPositionId);
       const ids = Array.from({ length: Math.max(0, next - 1) }, (_, index) => index + 1);
       const positionResults = await Promise.all(
@@ -182,6 +195,8 @@ export default function App() {
         consecutiveLosses,
         day,
         walletUsdc,
+        cooldown,
+        lockUntil,
       });
 
       // Callback status is evidence, not decoration. If the public RPC cannot
@@ -262,7 +277,7 @@ export default function App() {
     if (!account) return '连接钱包后才能开仓';
     if (!isOwner) return '当前钱包不是 Vault owner';
     if (!data) return '等待链上状态';
-    if (data.locked) return 'RiskManager 已锁定：禁止新增开仓';
+    if (data.locked) return 'RiskManager 冷静期中：暂不能新增开仓';
     if (data.opensToday >= DAY_LIMIT) return '今日开仓次数已用完';
     if (data.lossToday + PLANNED_STOP > LOSS_BUDGET) return '日亏损预算不足';
     if (data.freeUsdc < TRADE) return 'Vault 可用 USDC 不足';
@@ -343,15 +358,27 @@ export default function App() {
     });
   };
 
-  const status = data?.locked ? 'LOCKED' : data ? 'ARMED' : 'SYNCING';
   const remainingOpen = data ? Number(DAY_LIMIT - data.opensToday) : null;
+  const cooldownRemaining = data?.lockUntil
+    ? Math.max(0, Number(data.lockUntil) - Math.floor(Date.now() / 1000))
+    : null;
+  const cooldownActive = Boolean(data?.locked && cooldownRemaining > 0);
+  const status = cooldownActive ? 'COOLDOWN' : data?.locked ? 'LOCKED' : data ? 'ARMED' : 'SYNCING';
+  const formatRemaining = (seconds) => {
+    if (!seconds || seconds <= 0) return '0m';
+    const h = Math.floor(seconds / 3600);
+    const m = Math.ceil((seconds % 3600) / 60);
+    return h > 0 ? `${h}h ${m}m` : `${m}m`;
+  };
   const callbackFor = (id) => callbackLogs.find((log) => log.positionId === String(id));
 
   const statusLabel = !data
     ? '读取链上状态…'
-    : data.locked
-      ? '新开仓被 RiskManager 拒绝；已有仓位仍可平仓 / 提款'
-      : '规则生效中：每日 3 次、两连亏锁定、5 USDC 预算';
+    : cooldownActive
+      ? `两连亏冷静期：剩余 ${formatRemaining(cooldownRemaining)}；已有仓位仍可退出`
+      : data.locked
+        ? '旧部署永久锁定；当前代码的新部署使用冷静期'
+        : '规则生效中：每日 3 次、两连亏冷静期、5 USDC 预算';
 
   return (
     <div className="app">
@@ -467,7 +494,7 @@ export default function App() {
                 <h2>开仓计划</h2>
               </div>
               <span className={`chip ${data?.locked ? 'chip--danger' : data ? 'chip--ok' : ''}`}>
-                {data?.locked ? 'LOCKED' : data ? 'ACTIVE' : 'SYNCING'}
+                {cooldownActive ? 'COOLDOWN' : data?.locked ? 'LOCKED' : data ? 'ACTIVE' : 'SYNCING'}
               </span>
             </div>
 
@@ -476,6 +503,7 @@ export default function App() {
               <div><span>Stop / Take</span><b>90% / 150%</b></div>
               <div><span>Daily opens</span><b>{data ? `${data.opensToday.toString()} / ${DAY_LIMIT.toString()}` : '—'}</b></div>
               <div><span>Loss budget</span><b>{data ? `${fmtUsdc(data.lossToday, 2)} / ${fmtUsdc(LOSS_BUDGET, 0)}` : '—'}</b></div>
+              <div><span>Cooldown</span><b>{data?.cooldown ? formatRemaining(Number(data.cooldown)) : data ? 'legacy' : '—'}</b></div>
             </div>
 
             <div className="plan-token">
@@ -498,9 +526,11 @@ export default function App() {
             <div className="risk-line">
               <span className={data?.locked ? 'dot dot--danger' : 'dot dot--ok'} />
               <span>
-                {data?.locked
-                  ? 'Locked: new opens rejected; exits remain available.'
-                  : 'If two closed positions lose, new opens lock permanently.'}
+                {cooldownActive
+                  ? `Cooldown: ${formatRemaining(cooldownRemaining)} remaining; exits stay available.`
+                  : data?.locked
+                    ? 'Legacy deployment: permanent lock; the new cooldown contract requires a fresh deployment.'
+                    : 'If two closed positions lose, new opens pause for the configured cooldown.'}
               </span>
             </div>
           </article>
@@ -520,6 +550,7 @@ export default function App() {
 
           <div className="risk-strip">
             <div><span>Locked</span><b>{data ? String(data.locked) : '—'}</b></div>
+            <div><span>Cooldown</span><b>{data?.cooldown ? formatRemaining(Number(data.cooldown)) : data ? 'legacy' : '—'}</b></div>
             <div><span>Consecutive losses</span><b>{data ? data.consecutiveLosses.toString() : '—'}</b></div>
             <div><span>Opens left today</span><b>{remainingOpen === null ? '—' : Math.max(0, remainingOpen)}</b></div>
             <div><span>Vault free</span><b>{fmtUsdc(data?.freeUsdc, 2)}</b></div>
@@ -531,7 +562,7 @@ export default function App() {
               <b>当前没有活跃仓位</b>
               <span>
                 {data?.locked
-                  ? 'Vault 处于锁定状态；旧仓位已全部退出，新增开仓被合约拒绝。'
+                  ? '当前部署处于锁定/冷静期；已有仓位退出路径不受影响，新增开仓等待观察期结束。'
                   : '可开仓后，这里会显示剩余 Meme、成本、当前价值、止盈止损和 Reactive 监听。'}
               </span>
             </div>

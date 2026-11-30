@@ -5,7 +5,7 @@ Scope: `tradeguard/` current contracts and tests. Testnet only.
 
 ## Verdict
 
-**23/23 local Foundry tests pass.** The critical claim is deliberately narrow:
+**24/24 local Foundry tests pass.** The critical claim is deliberately narrow:
 
 > Capital held by the Vault cannot be spent through an arbitrary Router, and a new Vault position cannot bypass RiskManager.
 
@@ -31,12 +31,13 @@ It does **not** claim control over the owner's external wallet. The owner can wi
 | --- | --- | --- | --- |
 | Max 3 opens per UTC day | `opensToday` + `_rollDay` | `testDailyLimitResetsOnNextUtcDay`, `testInsufficientBalanceDailyLimitAndRouterBypass` | pass |
 | Daily loss budget is checked before a new open | `lossToday + 2e6 <= 5e6`; pre-trade budget, not absolute guarantee | `testDailyLossCapAndInKindExit` | pass |
-| Two consecutive losing *final closes* lock new opens | `consecutiveLosses`; permanent `locked` | `testTwoLossesLockThirdOpen`, `testFullDemoSequenceAcrossTwoDays` | pass |
-| Third open after lock reverts on-chain | `LossStreakLock()` | `testTwoLossesLockThirdOpen` | pass |
-| Locked state still allows partial close | no lock check in `reducePosition` | `testLockedAllowsReductionCloseAndWithdrawal` | pass |
-| Locked state still allows full close | no lock check in `closePosition` | `testLockedAllowsReductionCloseAndWithdrawal` | pass |
-| Locked state still allows free-USDC withdrawal | no lock check in `withdraw` | `testLockedAllowsReductionCloseAndWithdrawal` | pass |
-| Locked state still allows emergency in-kind exit | `withdrawPositionInKind` has no lock check | `testLockedAllowsInKindEmergencyExit` | pass |
+| Two consecutive losing *final closes* start a cooldown | `consecutiveLosses`; `lockUntil = now + cooldown` | `testTwoLossesLockThirdOpen`, `testCooldownExpiresAndAllowsOpen` | pass |
+| Cooldown expires and new opens resume | `locked()` is time-based; `authorizeOpen` clears expired lock/streak | `testCooldownExpiresAndAllowsOpen` | pass |
+| Third open during cooldown reverts on-chain | `LossStreakLock()` | `testTwoLossesLockThirdOpen` | pass |
+| Locked/cooldown state still allows partial close | no lock check in `reducePosition` | `testLockedAllowsReductionCloseAndWithdrawal` | pass |
+| Locked/cooldown state still allows full close | no lock check in `closePosition` | `testLockedAllowsReductionCloseAndWithdrawal` | pass |
+| Locked/cooldown state still allows free-USDC withdrawal | no lock check in `withdraw` | `testLockedAllowsReductionCloseAndWithdrawal` | pass |
+| Locked/cooldown state still allows emergency in-kind exit | `withdrawPositionInKind` has no lock check | `testLockedAllowsInKindEmergencyExit` | pass |
 | No concurrency/reentrancy bypass of daily count | EVM sequential; `nonReentrant`; increment before swap; revert rolls back | code review + all open tests | pass |
 | Max 16 active positions caps total exposure | `MAX_ACTIVE` in Vault | `testMaxActivePositionsCapsTotalExposure` | pass |
 
@@ -74,13 +75,13 @@ It does **not** claim control over the owner's external wallet. The owner can wi
 1. **External wallet bypass** — outside Vault scope; cannot be fixed by this contract. If the product needs account-level enforcement, a Safe Guard / ERC-4337 validator must own the trading account.
 2. **Spot price** — test-pool spot can be moved by the admin; production needs TWAP + Chainlink/Pyth + staleness/deviation checks.
 3. **Daily loss budget** — pre-trade reservation only; a gap/slippage can exceed 5 tUSDC.
-4. **Permanent lock** — intentional; recovery requires a new deployment.
+4. **Cooldown** — 24h default, deploy-configurable (constructor; 0 < cooldown ≤ 30 days); the old deployed RiskManager is permanently locked and cannot be changed. A fresh deployment is required to exercise the cooldown.
 5. **Single-user/single-Vault** — no factory, multi-user isolation or upgradeability.
 6. **In-kind exit** — writes off full remaining cost; conservative and not a market exit.
 7. **Reactive watch capacity** — 16 slots, matching Vault `MAX_ACTIVE`; a missed close is an operational edge, not a normal path.
 
 ## Evidence classification
 
-- **Local tests**: 23/23, Foundry, not a chain proof.
+- **Local tests**: 24/24, Foundry, not a chain proof.
 - **Testnet**: existing 6/6 receipts in `deployments/` and `evidence/P3_FINAL_REPORT.md`; not rerun in this phase.
 - **Not real**: tUSDC/tMeme, the test pool, and the spot price. These must remain labelled.

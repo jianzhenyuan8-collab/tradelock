@@ -1,5 +1,7 @@
 # TradeGuard Sepolia ↔ Lasna testnet runbook
 
+> **Historical deployment note.** This runbook describes the old permanent-lock deployment below. The current `RiskManager` source uses a deploy-configurable cooldown (`lockUntil`, 24h default). Do not reuse the old addresses for the cooldown demo; use `docs/DEMO_RUNBOOK.md` for a fresh instance.
+
 Status on 2026-11-28: **completed**. Sepolia core, Lasna Reactive and Sepolia Callback are deployed and bound from real receipts (see `deployments/`). All six P3 acceptance checks passed: independent take-profit, two consecutive-loss exits, `RiskManager` lock, on-chain rejection of the next open, and the locked-state close/withdraw. Full hashes, state reads and caveats are in `evidence/P3_FINAL_REPORT.md`. The commands below remain a reproducible procedure, not a substitute for receipts.
 
 ## 0. Preconditions

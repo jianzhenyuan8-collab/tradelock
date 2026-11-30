@@ -16,7 +16,7 @@ Status: **BLOCKED at P4 deployment** (2026-11-30). The old deployment is permane
 cd tradeguard
 forge fmt --check
 forge build
-forge test --summary   # must be 23 passed
+forge test --summary   # must be 24 passed
 ```
 
 ```powershell
@@ -24,6 +24,7 @@ $env:TRADEGUARD_SEPOLIA_RPC = 'https://ethereum-sepolia-rpc.publicnode.com'
 $env:TRADEGUARD_LASNA_RPC   = 'https://lasna-rpc.rnk.dev/'
 $env:TRADEGUARD_ACCOUNT     = '<dedicated-keystore-name>'
 $env:TRADEGUARD_USER        = '<public-address>'
+$env:TRADEGUARD_COOLDOWN    = '86400'   # 24h; use a short value only for a labelled TEST HARNESS
 
 cast chain-id --rpc-url $env:TRADEGUARD_SEPOLIA_RPC  # 11155111
 cast chain-id --rpc-url $env:TRADEGUARD_LASNA_RPC    # 5318007
@@ -69,10 +70,11 @@ Use two UTC days if possible. The exact acceptance is: **new open rejected, exis
 | 1 | Open position A at the base price; raise the test-pool ratio for take-profit | `PositionOpened`, `Sync`, Lasna `CallbackRequested`, Callback `ExitSucceeded`, `PositionClosed`; positive PnL |
 | 2 | Keep position B open; move price back below its +50% trigger | B remains active; no fake close |
 | 3 | Next UTC day: open C and D at the base ratio | opens count goes 1→3; `lossToday` changes |
-| 4 | Move TEST HARNESS pool to the stop ratio | separate callbacks; C/D close negative; `Locked(2)`; `locked=true` |
-| 5 | Attempt a fourth/new open while locked | real Sepolia transaction with **status 0**; decode `LossStreakLock()`; keep the hash |
-| 6 | Close B manually | `PositionClosed`; `locked` remains true |
+| 4 | Move TEST HARNESS pool to the stop ratio | separate callbacks; C/D close negative; `Locked(2)`; `lockUntil = now + cooldown` |
+| 5 | Attempt a fourth/new open while cooling | real Sepolia transaction with **status 0**; decode `LossStreakLock()`; keep the hash |
+| 6 | Close B manually | `PositionClosed`; cooldown/`lockUntil` remains |
 | 7 | Withdraw free USDC | `Withdrawn`; `freeUsdc` decreases |
+| 8 | Optional after cooldown | `vm`/time passes; `locked()` false; next open clears streak; label the timing clearly |
 
 The third open may be the “next attempted open” after the two losses; the exact count label must match the deployment’s `opensToday`, not the narrative. Never show a local `cast call` revert as if it were a mined failed transaction.
 
@@ -81,7 +83,7 @@ For each transaction, record:
 - chain, block, tx hash, status, gas used;
 - explorer URL (Etherscan / Reactscan);
 - relevant event names and arguments;
-- before/after reads (`locked`, `opensToday`, `lossToday`, `consecutiveLosses`, `positions(id)`, `freeUsdc`).
+- before/after reads (`locked`, `lockUntil`, `cooldown`, `opensToday`, `lossToday`, `consecutiveLosses`, `positions(id)`, `freeUsdc`).
 
 ## 4. Frontend
 
@@ -102,8 +104,8 @@ Record a real browser, not a concept film. 60–90 seconds:
 1. **0–10s** — connect wallet, show the Vault owner and the plan.
 2. **10–20s** — open a position; show the real tx hash and pending/confirmed state.
 3. **20–35s** — show the TEST HARNESS pool rebalance + Lasna `CallbackRequested` + Sepolia callback; overlay “TEST HARNESS — not a real DEX trade.”
-4. **35–50s** — two losses, `Locked(2)`, then attempt a new open: wallet error + Etherscan status 0 + decoded `LossStreakLock()`.
-5. **50–65s** — close the existing position while locked; withdraw free USDC.
+4. **35–50s** — two losses, `Locked(2)` / cooldown, then attempt a new open: wallet error + Etherscan status 0 + decoded `LossStreakLock()`.
+5. **50–65s** — close the existing position while cooling; withdraw free USDC.
 6. **65–80s** — show contract addresses, tx hashes, RiskManager state, and the frontend monitor’s chain reads.
 7. **80–90s** — state the boundary: Vault funds only; external wallets are not controlled.
 

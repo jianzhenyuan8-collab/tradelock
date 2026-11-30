@@ -2,7 +2,7 @@
 
 **Status: BLOCKED — not deployed.** No new addresses are invented. The existing deployment under `deployments/` remains the only real deployment.
 
-The workspace has no signing key/password for a new instance. The operator should follow `docs/DEMO_RUNBOOK.md`, then replace the placeholders below with actual broadcast receipts.
+The workspace has no signing key/password for a new instance. The operator should follow `docs/DEMO_RUNBOOK.md`, then replace the placeholders below with actual broadcast receipts. The new RiskManager constructor takes a cooldown; the default is `86400` seconds (24h), set `TRADEGUARD_COOLDOWN` before `DeploySepoliaCore`.
 
 | Field | Value |
 | --- | --- |

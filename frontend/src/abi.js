@@ -37,6 +37,8 @@ export const riskAbi = [
   'function lossToday() view returns (uint256)',
   'function consecutiveLosses() view returns (uint256)',
   'function locked() view returns (bool)',
+  'function cooldown() view returns (uint256)',
+  'function lockUntil() view returns (uint256)',
   'function MAX_OPENS_PER_DAY() view returns (uint256)',
   'function MAX_DAILY_LOSS() view returns (uint256)',
   'function PLANNED_STOP_LOSS() view returns (uint256)',

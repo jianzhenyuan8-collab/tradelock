@@ -13,7 +13,7 @@ flowchart LR
 
   subgraph Sepolia["Sepolia (11155111)"]
     Vault["TradeGuardVault\nimmutable owner / pair / risk"]
-    Risk["RiskManager\n3 opens/day / 5 tUSDC budget\n2-loss permanent lock"]
+    Risk["RiskManager\n3 opens/day / 5 tUSDC budget\n2-loss cooldown (24h default)"]
     Callback["TradeGuardCallback\nproxy + Reactive auth"]
     Pair["TestV2Pair\nadmin-controlled TEST HARNESS\nNOT Uniswap"]
     USDC["TestToken tUSDC\n6 decimals, no value"]
@@ -117,24 +117,25 @@ stateDiagram-v2
   Open --> Open: reducePosition (partial)
   Open --> Closed: final close\n(profit)
   Open --> Closed: final close\n(loss)
-  Closed --> Armed: day rollover / no lock
+  Closed --> Armed: day rollover / no cooldown
   Closed --> LossStreak1: final close with loss\n(consecutiveLosses=1)
   LossStreak1 --> Armed: profitable final close\n(reset streak)
   LossStreak1 --> LossStreak2: another losing final close
-  LossStreak2 --> Locked: locked=true permanent
-  Locked --> Locked: openPosition reverts LossStreakLock
-  Locked --> Exiting: close / reduce / in-kind / withdraw free
-  Exiting --> Locked: exits do not clear the lock
+  LossStreak2 --> Cooling: lockUntil = now + cooldown
+  Cooling --> Armed: cooldown expires\nnext open clears streak
+  Cooling --> Cooling: openPosition reverts LossStreakLock
+  Cooling --> Exiting: close / reduce / in-kind / withdraw free
+  Exiting --> Cooling: exits do not shorten the cooldown
 ```
 
-`opensToday`, `lossToday`, and `consecutiveLosses` reset on UTC day rollover; `locked` does not. A profitable close resets `consecutiveLosses` but never clears `locked`.
+`opensToday`, `lossToday`, and `consecutiveLosses` reset on UTC day rollover. `lockUntil` is time-based: new opens are rejected while `block.timestamp < lockUntil`; after expiry, the next open clears the expired lock and the streak. The old deployed RiskManager used a permanent boolean and cannot be changed; a fresh deployment is required for the cooldown demo.
 
 ## 5. Main contracts
 
 | Contract | Network | Role |
 | --- | --- | --- |
 | `TradeGuardVault` | Sepolia | Holds tUSDC/tMeme; fixed pair; only open/close paths |
-| `RiskManager` | Sepolia | UTC day, opens, loss budget, consecutive-loss permanent lock |
+| `RiskManager` | Sepolia | UTC day, opens, loss budget, time-based cooldown after two losing final closes |
 | `TradeGuardCallback` | Sepolia | Omni destination; authenticates proxy + Reactive; rechecks state |
 | `TradeGuardReactive` | Lasna | Subscribes to open/close/Sync; watches; requests callback |
 | `TestV2Pair` | Sepolia | Reproducible V2-compatible test harness, not Uniswap |

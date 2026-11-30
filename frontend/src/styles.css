@@ -229,7 +229,7 @@ input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(31, 90, 168,
 .dot--danger { background: var(--red); }
 .monitor-card { margin-top: 18px; }
 .monitor-meta { display: flex; gap: 15px; align-items: center; font-family: var(--mono); font-size: 10px; color: var(--ink-50); }
-.risk-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; margin: 18px 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--line); }
+.risk-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; margin: 18px 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--line); }
 .risk-strip div { padding: 11px 12px; background: rgba(255, 255, 255, 0.45); }
 .risk-strip span { display: block; color: var(--ink-50); font-size: 10px; }
 .risk-strip b { display: block; margin-top: 5px; font-size: 13px; font-weight: 500; }

@@ -89,7 +89,7 @@ contract TradeGuardTest is Test {
         usdc.approve(address(pair), type(uint256).max);
         meme.approve(address(pair), type(uint256).max);
         pair.rebalance(10_000e6, 100_000e18);
-        risk = new RiskManager(USER);
+        risk = new RiskManager(USER, 1 days);
         vault = new TradeGuardVault(USER, IERC20(address(usdc)), IERC20(address(meme)), IV2Pair(address(pair)), risk);
         vm.prank(USER);
         risk.bindVault(address(vault));
@@ -407,6 +407,28 @@ contract TradeGuardTest is Test {
         _feed(l);
         _feed(l);
         assertEq(system.requestCount(), 1);
+    }
+
+    function testCooldownExpiresAndAllowsOpen() public {
+        _open();
+        _open();
+        pair.rebalance(9_000e6, 100_000e18);
+        _sync();
+        assertTrue(_deliver(0));
+        assertTrue(_deliver(1));
+        assertTrue(risk.locked());
+        assertEq(risk.cooldown(), 1 days);
+
+        uint256 unlockAt = risk.lockUntil();
+        assertGt(unlockAt, block.timestamp);
+        vm.warp(unlockAt);
+        assertFalse(risk.locked());
+
+        // The cooldown has expired; the next open is allowed and the streak is
+        // cleared so a single new loss does not immediately re-lock.
+        _open();
+        assertEq(risk.consecutiveLosses(), 0);
+        assertEq(risk.lockUntil(), 0);
     }
 
     function testOnlyOwnerCanOperateVault() public {

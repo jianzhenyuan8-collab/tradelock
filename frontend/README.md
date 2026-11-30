@@ -24,7 +24,7 @@ npm.cmd run build
 
 - **Account**: connects a browser wallet, shows Vault owner/free USDC/wallet USDC, deposits and withdraws only through the Vault. All writes require the connected wallet to equal `Vault.owner()`.
 - **Trade Plan**: fixed 20 tUSDC entry, 90% stop, 150% take, 3 opens/day, 5 tUSDC budget. `openPosition(minMemeOut)` quotes the fixed test pair and uses 99% of the quote as the minimum.
-- **Position Monitor**: reads every active `positions(id)` directly from the Vault; shows remaining Meme, cost, current spot value, unrealized PnL, 90/150 thresholds, RiskManager lock/counters, Lasna `slotPlusOne` watch state, and recent Callback events.
+- **Position Monitor**: reads every active `positions(id)` directly from the Vault; shows remaining Meme, cost, current spot value, unrealized PnL, 90/150 thresholds, RiskManager cooldown/lock/counters, Lasna `slotPlusOne` watch state, and recent Callback events.
 - **No mock data**: if the RPC or Lasna read fails, the UI reports the failure instead of inventing numbers.
 - **No factory**: the current contract has one immutable owner and one Vault. The UI shows the configured Vault and does not pretend to create one.
 
@@ -33,7 +33,7 @@ npm.cmd run build
 - Test-only tUSDC/tMEME and an admin-controlled V2-compatible test pool; **not Uniswap**.
 - Spot price is not a production oracle.
 - The Vault cannot control the user's external wallet; it only constrains funds inside the Vault and the Vault's single open path.
-- The existing deployment is permanently locked and has `freeUsdc = 0`; a fresh demo needs a new deployment and updated VITE_* addresses.
+- The existing deployment is permanently locked and has `freeUsdc = 0`; a fresh demo needs a new deployment and updated VITE_* addresses. The new source uses a 24h default cooldown (deploy-configurable).
 
 ## Environment
 

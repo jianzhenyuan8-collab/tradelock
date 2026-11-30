@@ -16,7 +16,7 @@ Baseline result:
 
 - Solidity `0.8.29`, Foundry `1.9.0`, `evm_version = cancun`, optimizer on, 200 runs.
 - `forge build`: succeeds.
-- `forge test --summary`: **14 passed, 0 failed, 0 skipped** in the baseline `TradeGuard.t.sol`. P1 adds nine security/price tests; the current total is **23 passed** (see `docs/SECURITY_MATRIX.md`).
+- `forge test --summary`: **14 passed, 0 failed, 0 skipped** in the baseline `TradeGuard.t.sol`. P1 adds nine security/price tests and the cooldown change adds one; the current total is **24 passed** (see `docs/SECURITY_MATRIX.md`).
 - Existing tests cover: take-profit callback, two-loss lock, third-open rejection, locked close/withdraw, duplicate callback, price reversal, callback slippage failure, daily cap, in-kind exit, total exposure, Reactive source/duplicate filtering, real emitted logs, subscriptions/auth.
 - No contract source was changed in P0.
 
@@ -25,7 +25,7 @@ Baseline result:
 | File | Purpose |
 | --- | --- |
 | `src/TradeGuardVault.sol` | Single-owner custody, fixed test pair, open/close/reduce/in-kind, callback-only auto exit |
-| `src/RiskManager.sol` | Daily opens, daily loss budget, consecutive-loss permanent lock |
+| `src/RiskManager.sol` | Daily opens, daily loss budget, two-loss cooldown (`lockUntil`) |
 | `src/TradeGuardReactive.sol` | Lasna subscriptions; watches `PositionOpened`, `PositionClosed`, `Sync`; requests Sepolia callbacks |
 | `src/TradeGuardCallback.sol` | Omni destination; authenticates proxy + Reactive sender; rechecks live state |
 | `src/Interfaces.sol` | Minimal `IERC20` and `IV2Pair` |
@@ -104,7 +104,7 @@ Baseline result:
 - `withdrawPositionInKind`
 - `withdraw` (free USDC only)
 
-`testLockedAllowsReductionCloseAndWithdrawal` covers partial close, full close, and withdrawal while `locked == true`. A profitable final close resets `consecutiveLosses` but never clears the permanent `locked` flag; that is intentional.
+`testLockedAllowsReductionCloseAndWithdrawal` covers partial close, full close, and withdrawal while the cooldown is active. The current `RiskManager` uses a time-based cooldown (`lockUntil = now + cooldown`); after it expires, `authorizeOpen` clears the expired lock and the streak. The old deployed RiskManager is permanently locked and cannot be changed; a fresh deployment is required to exercise this behavior. A profitable final close resets `consecutiveLosses` but does not shorten an active cooldown.
 
 ### Q9. Is there a daily-count concurrency bypass?
 
@@ -129,7 +129,7 @@ For the fixed test pair, yes, with the stated limitations.
 - `minAmountOut` is enforced on open and manual close; the callback applies a 3% slippage floor against current spot.
 - `withdrawPositionInKind` writes off the full remaining cost as a loss; conservative, but not a market exit.
 
-**Limitations, not hidden:** this is **spot price from an admin-controlled V2 test double**, not a production TWAP/oracle. It can be manipulated by the test admin and is not suitable for real money. The 5 tUSDC daily budget is a pre-trade reserve check, not an absolute maximum loss; a gap/slippage can exceed it. The permanent lock is intentional.
+**Limitations, not hidden:** this is **spot price from an admin-controlled V2 test double**, not a production TWAP/oracle. It can be manipulated by the test admin and is not suitable for real money. The 5 tUSDC daily budget is a pre-trade reserve check, not an absolute maximum loss; a gap/slippage can exceed it. The cooldown is 24h by default and configurable at deploy; the old deployed RiskManager is permanent.
 
 ## 4. Findings
 
@@ -145,7 +145,7 @@ The Vault cannot control the owner's external wallet. The user can use other fun
 
 1. **Spot price / test pool.** `TradeGuardReactive` and the Vault use current reserves. The test pool admin can rebalance; this is a reproducible harness, not a reliable oracle. Production needs TWAP/oracle, staleness and deviation checks.
 2. **Daily loss budget is not an absolute cap.** The 5 tUSDC threshold reserves the planned 2 tUSDC stop before each 20 tUSDC open. A price gap or slippage can exceed 5. Exits are never blocked to enforce the budget.
-3. **Permanent lock.** There is no unlock or owner override by design; recovery requires a new deployment.
+3. **Cooldown / old lock.** The new source uses a 24h default cooldown, configurable at deploy (1s–30 days); it is not a permanent lock. The old deployed RiskManager is permanent and immutable; it must not be reused for the cooldown demo.
 4. **Single-user/single-Vault.** No factory, no multi-user isolation, no upgrade path.
 
 ### Low / informational
