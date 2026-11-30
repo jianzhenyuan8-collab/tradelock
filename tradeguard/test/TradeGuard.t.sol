@@ -409,6 +409,161 @@ contract TradeGuardTest is Test {
         assertEq(system.requestCount(), 1);
     }
 
+    function testOnlyOwnerCanOperateVault() public {
+        uint256 id = _open();
+
+        vm.startPrank(ATTACKER);
+        vm.expectRevert(TradeGuardVault.NotOwner.selector);
+        vault.deposit(1);
+        vm.expectRevert(TradeGuardVault.NotOwner.selector);
+        vault.withdraw(1);
+        vm.expectRevert(TradeGuardVault.NotOwner.selector);
+        vault.openPosition(1);
+        vm.expectRevert(TradeGuardVault.NotOwner.selector);
+        vault.closePosition(id, 1);
+        vm.expectRevert(TradeGuardVault.NotOwner.selector);
+        vault.reducePosition(id, 1, 1);
+        vm.expectRevert(TradeGuardVault.NotOwner.selector);
+        vault.withdrawPositionInKind(id);
+        vm.expectRevert(TradeGuardVault.NotOwner.selector);
+        vault.bindCallback(address(0xCA11));
+        vm.stopPrank();
+
+        vm.prank(USER);
+        vm.expectRevert(TradeGuardVault.NotCallback.selector);
+        vault.exitFromCallback(id);
+    }
+
+    function testOnlyVaultCanWriteRisk() public {
+        vm.prank(USER);
+        vm.expectRevert(RiskManager.NotVault.selector);
+        risk.authorizeOpen();
+
+        vm.prank(USER);
+        vm.expectRevert(RiskManager.NotVault.selector);
+        risk.recordExit(-1, false, -1);
+
+        vm.prank(ATTACKER);
+        vm.expectRevert(RiskManager.NotVault.selector);
+        risk.authorizeOpen();
+
+        vm.prank(USER);
+        vm.expectRevert(RiskManager.AlreadyBound.selector);
+        risk.bindVault(address(vault));
+    }
+
+    function testCallbackSlippageFailureThenRetry() public {
+        uint256 id = _open();
+
+        // Thin, wrong-ratio pool: the callback can request, but the Vault's
+        // 3% minAmountOut check fails atomically. The position must stay open.
+        pair.rebalance(90e6, 1_000e18);
+        _sync();
+        assertEq(system.requestCount(), 1);
+        assertTrue(_deliver(0));
+        assertTrue(_positionActive(id));
+        assertEq(risk.consecutiveLosses(), 0);
+
+        // Restore a deep pool at the same trigger price and let a new Sync retry.
+        pair.rebalance(9_000e6, 100_000e18);
+        _sync();
+        assertEq(system.requestCount(), 2);
+        assertTrue(_deliver(1));
+        assertFalse(_positionActive(id));
+        assertEq(risk.consecutiveLosses(), 1);
+    }
+
+    function testLockedAllowsInKindEmergencyExit() public {
+        _open();
+        _open();
+        uint256 held = _open();
+        pair.rebalance(9_000e6, 100_000e18);
+        _sync();
+        assertTrue(_deliver(0));
+        assertTrue(_deliver(1));
+        assertTrue(risk.locked());
+
+        (uint256 remaining,,,) = vault.positions(held);
+        uint256 ownerMemeBefore = meme.balanceOf(USER);
+        vm.prank(USER);
+        vault.withdrawPositionInKind(held);
+        assertEq(meme.balanceOf(USER), ownerMemeBefore + remaining);
+        assertFalse(_positionActive(held));
+        assertTrue(risk.locked());
+        assertEq(vault.activeCount(), 0);
+    }
+
+    function testTokenOrderAndDecimals() public view {
+        assertEq(usdc.decimals(), 6);
+        assertEq(meme.decimals(), 18);
+        assertEq(pair.token0(), address(usdc));
+        assertEq(pair.token1(), address(meme));
+        assertEq(address(vault.usdc()), address(usdc));
+        assertEq(address(vault.meme()), address(meme));
+        assertEq(address(vault.pair()), address(pair));
+    }
+
+    function testSpotPriceAndQuoteAgainstReserves() public view {
+        (uint112 r0, uint112 r1,) = pair.getReserves();
+        uint256 expected = uint256(r0) * 1e18 / r1;
+        assertEq(vault.spotPriceE6(), expected);
+
+        uint256 quote = vault.quoteBuy(20e6);
+        assertGt(quote, 0);
+        // The V2 fee means the quote is below the no-fee constant-product result.
+        uint256 noFee = uint256(20e6) * r1 / (uint256(r0) + 20e6);
+        assertLt(quote, noFee);
+        assertGt(vault.quoteSell(quote), 0);
+    }
+
+    function testPartialExitCostBasis() public {
+        uint256 id = _open();
+        (uint256 remainingBefore, uint256 costBefore,,) = vault.positions(id);
+        assertEq(costBefore, 20e6);
+
+        uint256 half = remainingBefore / 2;
+        vm.prank(USER);
+        vault.reducePosition(id, half, 1);
+        (uint256 remainingAfter, uint256 costAfter, int256 pnl, bool active) = vault.positions(id);
+        assertEq(remainingAfter, remainingBefore - half);
+        assertEq(costAfter, costBefore - (costBefore * half / remainingBefore));
+        assertTrue(active);
+        assertLt(pnl, 0); // same spot, but the V2 fee makes the partial exit a loss
+
+        vm.prank(USER);
+        vault.closePosition(id, 1);
+        (,, int256 finalPnl, bool finalActive) = vault.positions(id);
+        assertFalse(finalActive);
+        assertEq(risk.consecutiveLosses(), finalPnl < 0 ? 1 : 0);
+    }
+
+    function testDailyLimitResetsOnNextUtcDay() public {
+        _open();
+        _open();
+        _open();
+        vm.prank(USER);
+        vm.expectRevert(RiskManager.DailyOpenLimit.selector);
+        vault.openPosition(1);
+
+        vm.warp(block.timestamp + 1 days);
+        _open();
+        assertEq(risk.opensToday(), 1);
+    }
+
+    function testDuplicateOpenLogIgnored() public {
+        uint256 quote = vault.quoteBuy(20e6);
+        vm.prank(USER);
+        uint256 id = vault.openPosition(quote);
+        IReactive.LogRecord memory l = _log(
+            address(vault), reactive.OPEN_TOPIC(), id, abi.encode(uint256(20e6), quote), 2
+        );
+        _feed(l);
+        _feed(l);
+        assertGt(reactive.slotPlusOne(id), 0);
+        // Duplicate open log cannot allocate a second watch.
+        assertEq(reactive.slotPlusOne(id), 1);
+    }
+
     function _positionActive(uint256 id) private view returns (bool active) {
         (,,, active) = vault.positions(id);
     }
