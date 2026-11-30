@@ -16,7 +16,7 @@ Baseline result:
 
 - Solidity `0.8.29`, Foundry `1.9.0`, `evm_version = cancun`, optimizer on, 200 runs.
 - `forge build`: succeeds.
-- `forge test --summary`: **14 passed, 0 failed, 0 skipped** in `TradeGuard.t.sol`.
+- `forge test --summary`: **14 passed, 0 failed, 0 skipped** in the baseline `TradeGuard.t.sol`. P1 adds nine security/price tests; the current total is **23 passed** (see `docs/SECURITY_MATRIX.md`).
 - Existing tests cover: take-profit callback, two-loss lock, third-open rejection, locked close/withdraw, duplicate callback, price reversal, callback slippage failure, daily cap, in-kind exit, total exposure, Reactive source/duplicate filtering, real emitted logs, subscriptions/auth.
 - No contract source was changed in P0.
 
