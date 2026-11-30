@@ -1,6 +1,6 @@
 # TradeLock
 
-**Discipline by design — an on-chain risk layer that can stop the fourth tap.**
+**Discipline by design — an on-chain risk layer that rejects the next open after two losses.**
 
 TradeLock is a concept and a working testnet prototype. A vault opens leveraged-style positions
 through a controlled test pool; a [Reactive Network](https://reactive.network) contract on Lasna
@@ -39,7 +39,7 @@ sequenceDiagram
     V->>P: swap 20 tUSDC -> tMEME
     P-->>R: Sync / PositionOpened event
     R->>C: Omni callback (requestCallbackV_1_0)
-    C->>V: onSwapRisk(...)
+    C->>V: executeExit(address(0), positionId)
     V->>V: re-check position, spot price, slippage
     V->>P: sell tMEME -> tUSDC (auto exit)
 ```
@@ -61,13 +61,42 @@ pool state before selling — a stale or duplicated callback cannot force an exi
 ```
 tradeguard/          Foundry project: contracts, tests, deploy scripts (vendored deps, no submodules)
   src/               TradeGuardVault, TradeGuardReactive, TradeGuardCallback, RiskManager, test tokens/pool
-  test/              TradeGuard.t.sol — 14 local tests
+  test/              TradeGuard.t.sol — 23 local tests after P1/P2
   script/            Deploy.s.sol (Sepolia + Lasna, hard-stops on other chains)
 deployments/         Deployed addresses and binding parameters
-docs/                P0 security/API audit, testnet runbook
-evidence/            Local test report and P3 on-chain acceptance reports + verification scripts
-video/               108 s concept film, poster, subtitles, QA record, credits
+  demo/              Fresh demo deployment template — PENDING signing key
+docs/                Engineering audit, security matrix, architecture, runbooks
+evidence/            Local test reports and P3 on-chain acceptance reports + verification scripts
+  demo/              Fresh demo evidence checklist — PENDING
+frontend/            React/Vite Account / Trade Plan / Position Monitor
+PHASE_STATUS.md      Current phase and blockers
+video/               ARCHIVE: previous concept film, not the P5 real recording
 ```
+
+## Frontend (P3)
+
+The wallet-facing MVP is in [`frontend/`](frontend/). It reads the Vault, RiskManager, test pair, token balances, Lasna watch slots and Callback logs directly from the configured contracts; it does not use mock data.
+
+```powershell
+cd frontend
+npm.cmd install
+npm.cmd run dev
+# open http://127.0.0.1:5174/
+```
+
+Default addresses point at the existing **locked** deployment, so the page shows `LOCKED`, `3/3` opens and `0` active positions. Replace the `VITE_*` addresses after a fresh deployment. Write actions require the connected wallet to equal `Vault.owner()`; a fresh demo needs a new owner key.
+
+Screenshots: [`frontend/screenshots/account-1440.png`](frontend/screenshots/account-1440.png), [`account-390.png`](frontend/screenshots/account-390.png).
+
+## Fresh demo status (P4/P5)
+
+- The old deployment remains permanently locked with `freeUsdc=0`; it is not reused.
+- No new deployment addresses or tx hashes are invented. The current workspace has no signing key/password for a new instance.
+- Operator runbook: [`docs/DEMO_RUNBOOK.md`](docs/DEMO_RUNBOOK.md).
+- Address template: [`deployments/demo/README.md`](deployments/demo/README.md).
+- Evidence checklist: [`evidence/demo/README.md`](evidence/demo/README.md).
+- P5 real recording is pending P4; the previous film is concept/animation and must not be presented as the new real recording.
+
 
 ## Deployed on testnets (valueless assets)
 
@@ -108,27 +137,30 @@ forge build
 forge test --summary
 ```
 
-Solidity 0.8.29, Cancun EVM. The local suite is **14/14 passing**; it covers Omni-style
+Solidity 0.8.29, Cancun EVM. The local suite is **23/23 passing** after P1/P2; it covers Omni-style
 subscriptions, dual callback authentication, two consecutive loss callbacks, the rejected third
-open, take-profit, duplicate callbacks, slippage failures, the daily-open limit, the daily
-pre-trade loss budget, and in-kind exit. Tests run against mock Omni system/proxy contracts in one
-local EVM — they do not substitute for a testnet run.
+open, take-profit, duplicate callbacks, slippage failures and retry, the daily-open limit, the daily
+pre-trade loss budget, partial-exit cost basis, token order/decimals, and in-kind exit. Tests run
+against mock Omni system/proxy contracts in one local EVM — they do not substitute for a testnet run.
 
-![forge test --summary: 14 passed, 0 failed](evidence/forge-test.png)
-
-*Actual `forge test --summary` output, captured on 2026-11-29.*
+Current report: [`evidence/P1_P2_TEST_REPORT.md`](evidence/P1_P2_TEST_REPORT.md). The older
+`evidence/forge-test.png` is the historical 14-test baseline, not the current 23-test run.
 
 Deployment steps and required environment variables are in
 [`docs/TESTNET_RUNBOOK.md`](docs/TESTNET_RUNBOOK.md); the deploy script refuses any chain other
 than Sepolia or Lasna.
 
-## The film
+## The film (archive)
 
 `video/final_TradeLock_108s.mp4` — *The Fourth Tap*, 108.1 s, 1920×1080, 30 fps, 16 shots.
 Every frame is drawn in code (DrawAI / Remotion scene project); there is no stock footage and no
 recorded product UI. The narration is a single unmodified VO track; loudness is −16.0 LUFS-I,
 true peak −3.1 dBTP. QA record: [`video/QA.md`](video/QA.md); music, SFX and voice credits:
 [`video/CREDITS.md`](video/CREDITS.md).
+
+**Archive only.** This is the previous concept film, not the P5 real recording. Do not use it as
+the demo for DoraHacks or claim it shows a live user flow. P5 requires a real browser/wallet
+recording after the fresh P4 deployment.
 
 **Truth boundary.** The 3:12 AM / $5,000 → $4,400 opening is a scenario simulation and is labelled
 as such in the film. Only the receipts in the table above are presented as on-chain facts. The
