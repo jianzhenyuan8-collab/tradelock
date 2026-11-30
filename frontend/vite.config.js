@@ -23,4 +23,21 @@ export default defineConfig({
       },
     },
   },
+  preview: {
+    host: '127.0.0.1',
+    port: 4174,
+    strictPort: true,
+    proxy: {
+      '/rpc/sepolia': {
+        target: 'https://ethereum-sepolia-rpc.publicnode.com',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/rpc\/sepolia/, ''),
+      },
+      '/rpc/lasna': {
+        target: 'https://lasna-rpc.rnk.dev',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/rpc\/lasna/, ''),
+      },
+    },
+  },
 });
