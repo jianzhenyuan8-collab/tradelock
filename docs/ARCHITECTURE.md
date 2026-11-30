@@ -13,7 +13,7 @@ flowchart LR
 
   subgraph Sepolia["Sepolia (11155111)"]
     Vault["TradeGuardVault\nimmutable owner / pair / risk"]
-    Risk["RiskManager\n3 opens/day / 5 tUSDC budget\n2-loss cooldown (24h default)"]
+    Risk["RiskManager\n3 opens/day / 5 tUSDC budget\n2-loss cooldown (test 300s; prod 24h)"]
     Callback["TradeGuardCallback\nproxy + Reactive auth"]
     Pair["TestV2Pair\nadmin-controlled TEST HARNESS\nNOT Uniswap"]
     USDC["TestToken tUSDC\n6 decimals, no value"]

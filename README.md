@@ -175,7 +175,7 @@ click-level blocking of a real brokerage app.
 - **目标链回调合约没 ETH**：`TradeGuardCallback` 自己付 callback gas。余额不足时回调交易失败，仓位保持 open。向 Sepolia 的 `0x079B95Ed4721fCAccB327d71a4fa51FcCed5A080` 转测试 ETH；用官方 Proxy `0xAa14d9Cd0f788Ca23d11805986C1d8bd035D23b4` 的 `debt(callback)` 查欠费。失败的那一次不会自动重试，等下一次 `Sync` 或手动平仓。
 - **目标链动作失败**：`executeExit` 用 `try/catch` 包住 Vault。滑点超过 3%、价格回到 90%–150% 区间、仓位已平，都只发 `ExitFailed` / `ExitSkipped`，回调交易本身不回滚，也不会二次卖出；owner 仍可 `closePosition` / `reducePosition` / `withdrawPositionInKind`。
 - **重复或伪造事件**：只接受订阅的 Vault/pool 和固定 topic；同一 `(chainId, source, txHash, logIndex)` 只处理一次；重复 callback 第二次 `ExitSkipped`。见 `testReactiveRejectsForeignAndDuplicateSync`、`testRepeatedCallbackSellsOnce`。
-- **额度用尽**：`DailyOpenLimit` / `DailyLossLimit` 在下一个 UTC 日重置；两连亏进入 **24 小时冷静期**（新 RiskManager 由部署参数配置，默认 1 day），冷静期内 `LossStreakLock` 拒绝新开仓，冷静期结束后下一笔开仓会清零 streak 并恢复；旧部署是永久锁定，不能复用。`TooManyPositions` 需要先平掉一个仓位。
+- **额度用尽**：`DailyOpenLimit` / `DailyLossLimit` 在下一个 UTC 日重置；两连亏进入 **可配置冷静期**（生产建议 24h，测试部署默认 300s），冷静期内 `LossStreakLock` 拒绝新开仓，冷静期结束后下一笔开仓会清零 streak 并恢复；旧部署是永久锁定，不能复用。注意：300s 只解除冷静期，**不会重置每日 5 tUSDC 亏损预算**；同一 UTC 日内若预算已用完，仍会被 `DailyLossLimit` 拒绝。`TooManyPositions` 需要先平掉一个仓位。
 
 ## Scope and limits
 
@@ -185,7 +185,7 @@ click-level blocking of a real brokerage app.
 - The 5 tUSDC daily figure is a **pre-trade loss budget**: an open is rejected when realised losses
   plus the planned 2 tUSDC stop would exceed it. Price gaps and slippage can still push a realised
   loss past 5 tUSDC; exits are never blocked to enforce the budget.
-- 3 opens per UTC day, 20 tUSDC each; two closed losing positions start a **24-hour cooldown** (deploy-configurable; old deployment is permanently locked).
+- 3 opens per UTC day, 20 tUSDC each; two closed losing positions start a **cooldown** (test deploy default **300s**, production recommended 24h, deploy-configurable; old deployment is permanently locked).
 - Not audited. This is a hackathon-grade prototype, not production infrastructure.
 
 ## License

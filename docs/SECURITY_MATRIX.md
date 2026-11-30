@@ -75,7 +75,7 @@ It does **not** claim control over the owner's external wallet. The owner can wi
 1. **External wallet bypass** — outside Vault scope; cannot be fixed by this contract. If the product needs account-level enforcement, a Safe Guard / ERC-4337 validator must own the trading account.
 2. **Spot price** — test-pool spot can be moved by the admin; production needs TWAP + Chainlink/Pyth + staleness/deviation checks.
 3. **Daily loss budget** — pre-trade reservation only; a gap/slippage can exceed 5 tUSDC.
-4. **Cooldown** — 24h default, deploy-configurable (constructor; 0 < cooldown ≤ 30 days); the old deployed RiskManager is permanently locked and cannot be changed. A fresh deployment is required to exercise the cooldown.
+4. **Cooldown** — deploy-configurable; test deployment default 300s, production recommended 24h (constructor allows 1s–30d); the old deployed RiskManager is permanently locked and cannot be changed. A fresh deployment is required to exercise the cooldown. The daily loss budget is separate and is not cleared when the cooldown expires.
 5. **Single-user/single-Vault** — no factory, multi-user isolation or upgradeability.
 6. **In-kind exit** — writes off full remaining cost; conservative and not a market exit.
 7. **Reactive watch capacity** — 16 slots, matching Vault `MAX_ACTIVE`; a missed close is an operational edge, not a normal path.

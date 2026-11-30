@@ -12,7 +12,7 @@ Suite result: ok. 24 passed; 0 failed; 0 skipped
 | --- | --- | --- |
 | 1 | `testCallbackSlippageFailureLeavesPositionOpen` | callback failure |
 | 2 | `testCallbackSlippageFailureThenRetry` | retry after failed callback |
-| 3 | `testCooldownExpiresAndAllowsOpen` | 24h cooldown expiry / reopen |
+| 3 | `testCooldownExpiresAndAllowsOpen` | 300s cooldown + daily budget interaction |
 | 4 | `testDailyLimitResetsOnNextUtcDay` | day rollover |
 | 5 | `testDailyLossCapAndInKindExit` | daily budget / in-kind |
 | 6 | `testDuplicateOpenLogIgnored` | duplicate open log |

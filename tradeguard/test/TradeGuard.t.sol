@@ -89,7 +89,7 @@ contract TradeGuardTest is Test {
         usdc.approve(address(pair), type(uint256).max);
         meme.approve(address(pair), type(uint256).max);
         pair.rebalance(10_000e6, 100_000e18);
-        risk = new RiskManager(USER, 1 days);
+        risk = new RiskManager(USER, 300);
         vault = new TradeGuardVault(USER, IERC20(address(usdc)), IERC20(address(meme)), IV2Pair(address(pair)), risk);
         vm.prank(USER);
         risk.bindVault(address(vault));
@@ -417,15 +417,22 @@ contract TradeGuardTest is Test {
         assertTrue(_deliver(0));
         assertTrue(_deliver(1));
         assertTrue(risk.locked());
-        assertEq(risk.cooldown(), 1 days);
+        assertEq(risk.cooldown(), 300);
 
         uint256 unlockAt = risk.lockUntil();
         assertGt(unlockAt, block.timestamp);
         vm.warp(unlockAt);
         assertFalse(risk.locked());
 
-        // The cooldown has expired; the next open is allowed and the streak is
-        // cleared so a single new loss does not immediately re-lock.
+        // At 300s the cooldown is over, but the daily loss budget (a separate
+        // rule) still blocks an open in this UTC day. Do not confuse the two.
+        vm.prank(USER);
+        vm.expectRevert(RiskManager.DailyLossLimit.selector);
+        vault.openPosition(1);
+
+        // The next UTC day resets the daily budget; the cooldown is already
+        // served, so the next open is allowed and the streak is cleared.
+        vm.warp((block.timestamp / 1 days + 1) * 1 days);
         _open();
         assertEq(risk.consecutiveLosses(), 0);
         assertEq(risk.lockUntil(), 0);

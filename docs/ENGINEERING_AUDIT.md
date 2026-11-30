@@ -145,7 +145,7 @@ The Vault cannot control the owner's external wallet. The user can use other fun
 
 1. **Spot price / test pool.** `TradeGuardReactive` and the Vault use current reserves. The test pool admin can rebalance; this is a reproducible harness, not a reliable oracle. Production needs TWAP/oracle, staleness and deviation checks.
 2. **Daily loss budget is not an absolute cap.** The 5 tUSDC threshold reserves the planned 2 tUSDC stop before each 20 tUSDC open. A price gap or slippage can exceed 5. Exits are never blocked to enforce the budget.
-3. **Cooldown / old lock.** The new source uses a 24h default cooldown, configurable at deploy (1s–30 days); it is not a permanent lock. The old deployed RiskManager is permanent and immutable; it must not be reused for the cooldown demo.
+3. **Cooldown / old lock.** The new source uses a deploy-configurable cooldown (test deployment default 300s; production recommended 24h); it is not a permanent lock. The old deployed RiskManager is permanent and immutable; it must not be reused for the cooldown demo. Expiring the cooldown does not clear the separate daily loss budget.
 4. **Single-user/single-Vault.** No factory, no multi-user isolation, no upgrade path.
 
 ### Low / informational

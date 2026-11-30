@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+﻿// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.29;
 
 import {Script, console} from "forge-std/Script.sol";
@@ -33,7 +33,7 @@ contract DeploySepoliaCore is SignedScript {
         TestToken usdc = new TestToken("TEST USDC - NO VALUE", "tUSDC", 6, user);
         TestToken meme = new TestToken("TEST MEME - NO VALUE", "tMEME", 18, user);
         TestV2Pair pair = new TestV2Pair(address(usdc), address(meme), user);
-        uint256 cooldown = vm.envOr("TRADEGUARD_COOLDOWN", uint256(1 days));
+        uint256 cooldown = vm.envOr("TRADEGUARD_COOLDOWN", uint256(300));
         RiskManager risk = new RiskManager(user, cooldown);
         TradeGuardVault vault =
             new TradeGuardVault(user, IERC20(address(usdc)), IERC20(address(meme)), IV2Pair(address(pair)), risk);

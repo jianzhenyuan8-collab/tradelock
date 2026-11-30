@@ -24,7 +24,7 @@ $env:TRADEGUARD_SEPOLIA_RPC = 'https://ethereum-sepolia-rpc.publicnode.com'
 $env:TRADEGUARD_LASNA_RPC   = 'https://lasna-rpc.rnk.dev/'
 $env:TRADEGUARD_ACCOUNT     = '<dedicated-keystore-name>'
 $env:TRADEGUARD_USER        = '<public-address>'
-$env:TRADEGUARD_COOLDOWN    = '86400'   # 24h; use a short value only for a labelled TEST HARNESS
+$env:TRADEGUARD_COOLDOWN    = '300'    # 5 min test default; production can override 86400 (24h)
 
 cast chain-id --rpc-url $env:TRADEGUARD_SEPOLIA_RPC  # 11155111
 cast chain-id --rpc-url $env:TRADEGUARD_LASNA_RPC    # 5318007
@@ -74,7 +74,7 @@ Use two UTC days if possible. The exact acceptance is: **new open rejected, exis
 | 5 | Attempt a fourth/new open while cooling | real Sepolia transaction with **status 0**; decode `LossStreakLock()`; keep the hash |
 | 6 | Close B manually | `PositionClosed`; cooldown/`lockUntil` remains |
 | 7 | Withdraw free USDC | `Withdrawn`; `freeUsdc` decreases |
-| 8 | Optional after cooldown | `vm`/time passes; `locked()` false; next open clears streak; label the timing clearly |
+| 8 | Optional after cooldown | after 300s `locked()` is false; daily loss budget is a separate rule, so a same-day reopen may still be rejected by `DailyLossLimit`; next UTC day / a clean test scenario allows the reopen. Label the timing and test pool clearly. |
 
 The third open may be the “next attempted open” after the two losses; the exact count label must match the deployment’s `opensToday`, not the narrative. Never show a local `cast call` revert as if it were a mined failed transaction.
 
