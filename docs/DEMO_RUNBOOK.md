@@ -1,4 +1,4 @@
-# P4/P5 Demo Runbook — fresh instance + real recording
+﻿# P4/P5 Demo Runbook 鈥?fresh instance + real recording
 
 Status: **BLOCKED at P4 deployment** (2026-11-30). The old deployment is permanently locked and has `freeUsdc=0`. A fresh instance is required, but this workspace has no `TRADEGUARD_PRIVATE_KEY` and the local Foundry keystores are password-protected; no password is stored in the repo. Do not invent a deployment.
 
@@ -13,7 +13,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\deploy-demo.ps1 -Account camp
 
 It prompts for the keystore password locally, checks both chain IDs and balances, runs the four deploy scripts in order, parses the actual broadcast addresses, writes a dated folder under `deployments/demo/`, and writes `frontend/.env.production`. No password or private key is stored by the script. If no account is passed, it lists local keystores and prompts for the name.
 
-The deploy calls use `--gas-limit 5000000`: the original core `deposit(100e6)` was estimated at 379,139 gas, which is enough for the transfer/event but not for the `nonReentrant` exit, producing `ReentrancySentryOOG` and status 0. The explicit limit avoids that estimator edge.
+The deploy calls use `--gas-estimate-multiplier 300`: the original core `deposit(100e6)` was estimated at 379,139 gas, which is enough for the transfer/event but not for the `nonReentrant` exit, producing `ReentrancySentryOOG` and status 0. Note that forge script `--gas-limit` is an alias for the **block** gas limit, not a per-transaction limit; do not use it to fix this. The multiplier is the correct knob.
 
 ## 0. Preconditions and guardrails
 
@@ -82,14 +82,14 @@ Use two UTC days if possible. The exact acceptance is: **new open rejected, exis
 | --- | --- | --- |
 | 1 | Open position A at the base price; raise the test-pool ratio for take-profit | `PositionOpened`, `Sync`, Lasna `CallbackRequested`, Callback `ExitSucceeded`, `PositionClosed`; positive PnL |
 | 2 | Keep position B open; move price back below its +50% trigger | B remains active; no fake close |
-| 3 | Next UTC day: open C and D at the base ratio | opens count goes 1→3; `lossToday` changes |
+| 3 | Next UTC day: open C and D at the base ratio | opens count goes 1鈫?; `lossToday` changes |
 | 4 | Move TEST HARNESS pool to the stop ratio | separate callbacks; C/D close negative; `Locked(2)`; `lockUntil = now + cooldown` |
 | 5 | Attempt a fourth/new open while cooling | real Sepolia transaction with **status 0**; decode `LossStreakLock()`; keep the hash |
 | 6 | Close B manually | `PositionClosed`; cooldown/`lockUntil` remains |
 | 7 | Withdraw free USDC | `Withdrawn`; `freeUsdc` decreases |
 | 8 | Optional after cooldown | after 300s `locked()` is false; daily loss budget is a separate rule, so a same-day reopen may still be rejected by `DailyLossLimit`; next UTC day / a clean test scenario allows the reopen. Label the timing and test pool clearly. |
 
-The third open may be the “next attempted open” after the two losses; the exact count label must match the deployment’s `opensToday`, not the narrative. Never show a local `cast call` revert as if it were a mined failed transaction.
+The third open may be the 鈥渘ext attempted open鈥?after the two losses; the exact count label must match the deployment鈥檚 `opensToday`, not the narrative. Never show a local `cast call` revert as if it were a mined failed transaction.
 
 For each transaction, record:
 
@@ -112,15 +112,14 @@ For local review, `npm.cmd run dev` uses the Vite RPC proxy and opens <http://12
 
 ## 5. Real recording (P5)
 
-Record a real browser, not a concept film. 60–90 seconds:
+Record a real browser, not a concept film. 60鈥?0 seconds:
 
-1. **0–10s** — connect wallet, show the Vault owner and the plan.
-2. **10–20s** — open a position; show the real tx hash and pending/confirmed state.
-3. **20–35s** — show the TEST HARNESS pool rebalance + Lasna `CallbackRequested` + Sepolia callback; overlay “TEST HARNESS — not a real DEX trade.”
-4. **35–50s** — two losses, `Locked(2)` / cooldown, then attempt a new open: wallet error + Etherscan status 0 + decoded `LossStreakLock()`.
-5. **50–65s** — close the existing position while cooling; withdraw free USDC.
-6. **65–80s** — show contract addresses, tx hashes, RiskManager state, and the frontend monitor’s chain reads.
-7. **80–90s** — state the boundary: Vault funds only; external wallets are not controlled.
+1. **0鈥?0s** 鈥?connect wallet, show the Vault owner and the plan.
+2. **10鈥?0s** 鈥?open a position; show the real tx hash and pending/confirmed state.
+3. **20鈥?5s** 鈥?show the TEST HARNESS pool rebalance + Lasna `CallbackRequested` + Sepolia callback; overlay 鈥淭EST HARNESS 鈥?not a real DEX trade.鈥?4. **35鈥?0s** 鈥?two losses, `Locked(2)` / cooldown, then attempt a new open: wallet error + Etherscan status 0 + decoded `LossStreakLock()`.
+5. **50鈥?5s** 鈥?close the existing position while cooling; withdraw free USDC.
+6. **65鈥?0s** 鈥?show contract addresses, tx hashes, RiskManager state, and the frontend monitor鈥檚 chain reads.
+7. **80鈥?0s** 鈥?state the boundary: Vault funds only; external wallets are not controlled.
 
 Do not edit the chain data, do not fake the failed transaction, and do not present the test pool as Uniswap.
 
