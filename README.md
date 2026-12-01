@@ -101,12 +101,11 @@ The script lists local keystores if `-Account` is omitted, prompts for the passw
 
 ## Fresh demo status (P4/P5)
 
-- The old deployment remains permanently locked with `freeUsdc=0`; it is not reused. The **new source** has a 24h cooldown (deploy-configurable) and needs a fresh deployment to demonstrate it.
-- No new deployment addresses or tx hashes are invented. The current workspace has no signing key/password for a new instance.
-- Operator runbook: [`docs/DEMO_RUNBOOK.md`](docs/DEMO_RUNBOOK.md).
-- Address template: [`deployments/demo/README.md`](deployments/demo/README.md).
-- Evidence checklist: [`evidence/demo/README.md`](evidence/demo/README.md).
-- P5 real recording is pending P4; the previous film is concept/animation and must not be presented as the new real recording.
+- A fresh instance is deployed: **20261202-034440**; Vault `0x3b69D229Ea949830711fFaC3e196418B8558E77E`; free 100 tUSDC; `locked=false`; cooldown 300s.
+- Full addresses/readback: [`evidence/demo/P4_DEPLOYMENT.md`](evidence/demo/P4_DEPLOYMENT.md).
+- The P4 open/exit sequence and P5 real recording are still pending; they require a browser wallet controlling the Vault owner.
+- The previous film is concept/animation and must not be presented as the new real recording.
+- The old deployment remains locked and is not reused.
 
 
 ## Deployed on testnets (valueless assets)

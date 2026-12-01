@@ -28,6 +28,10 @@ npm.cmd run build
 - **No mock data**: if the RPC or Lasna read fails, the UI reports the failure instead of inventing numbers.
 - **No factory**: the current contract has one immutable owner and one Vault. The UI shows the configured Vault and does not pretend to create one.
 
+## Fresh instance
+
+The one-click deploy script writes `frontend/.env.production` and `frontend/.env.local` for the new instance. The latest deployed instance is `20261202-034440`; see `../evidence/demo/P4_DEPLOYMENT.md`.
+
 ## Important boundaries
 
 - Test-only tUSDC/tMEME and an admin-controlled V2-compatible test pool; **not Uniswap**.

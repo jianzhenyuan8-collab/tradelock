@@ -1,6 +1,6 @@
-﻿# P4/P5 Demo Runbook 鈥?fresh instance + real recording
+# P4/P5 Demo Runbook 鈥?fresh instance + real recording
 
-Status: **BLOCKED at P4 deployment** (2026-11-30). The old deployment is permanently locked and has `freeUsdc=0`. A fresh instance is required, but this workspace has no `TRADEGUARD_PRIVATE_KEY` and the local Foundry keystores are password-protected; no password is stored in the repo. Do not invent a deployment.
+Status: **P4 deployment complete (2026-12-02 03:44); transaction sequence and P5 recording pending.** The fresh instance is `deployments/demo/20261202-034440`, Vault `0x3b69D229Ea949830711fFaC3e196418B8558E77E`, free 100 tUSDC, cooldown 300s, `locked=false`. The old deployment remains permanently locked and is not reused.
 
 ## One-click deployment
 

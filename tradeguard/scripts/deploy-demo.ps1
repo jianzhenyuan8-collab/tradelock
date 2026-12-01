@@ -1,4 +1,4 @@
-﻿#requires -Version 5.1
+#requires -Version 5.1
 <#
     TradeGuard one-click fresh demo deployment.
     - Never reads the keystore password; Foundry prompts locally.
@@ -158,22 +158,25 @@ try {
     $env:TRADEGUARD_VAULT = Get-AddressFromOutput $coreOutput 'TRADEGUARD_VAULT'
     $coreBlock = (& cast block-number --rpc-url $env:TRADEGUARD_SEPOLIA_RPC 2>&1 | Out-String).Trim()
     if ($LASTEXITCODE -ne 0) { Fail "Could not read Sepolia block number: $coreBlock" }
+    $coreBroadcast = Join-Path $tradeguardDir 'broadcast\Deploy.s.sol\11155111\run-latest.json'
+    if (Test-Path $coreBroadcast) { Copy-Item $coreBroadcast (Join-Path $deployRoot 'sepolia-core-broadcast.json') -Force }
 
     $lasnaLog = Join-Path $deployRoot '02-lasna-reactive.log'
     $lasnaOutput = Invoke-ForgeScript 'Lasna Reactive' $env:TRADEGUARD_LASNA_RPC 'script/Deploy.s.sol:DeployLasnaReactive' $lasnaLog
     $env:TRADEGUARD_REACTIVE = Get-AddressFromOutput $lasnaOutput 'TRADEGUARD_REACTIVE'
+    $reactiveBroadcast = Join-Path $tradeguardDir 'broadcast\Deploy.s.sol\5318007\run-latest.json'
+    if (Test-Path $reactiveBroadcast) { Copy-Item $reactiveBroadcast (Join-Path $deployRoot 'lasna-reactive-broadcast.json') -Force }
 
     $callbackLog = Join-Path $deployRoot '03-sepolia-callback.log'
     $callbackOutput = Invoke-ForgeScript 'Sepolia Callback' $env:TRADEGUARD_SEPOLIA_RPC 'script/Deploy.s.sol:DeploySepoliaCallback' $callbackLog
     $env:TRADEGUARD_CALLBACK = Get-AddressFromOutput $callbackOutput 'TRADEGUARD_CALLBACK'
+    $callbackBroadcast = Join-Path $tradeguardDir 'broadcast\Deploy.s.sol\11155111\run-latest.json'
+    if (Test-Path $callbackBroadcast) { Copy-Item $callbackBroadcast (Join-Path $deployRoot 'sepolia-callback-broadcast.json') -Force }
 
     $activateLog = Join-Path $deployRoot '04-lasna-activate.log'
     Invoke-ForgeScript 'Activate Lasna Reactive' $env:TRADEGUARD_LASNA_RPC 'script/Deploy.s.sol:ActivateLasnaReactive' $activateLog | Out-Null
-
-    $broadcastSepolia = Join-Path $tradeguardDir 'broadcast\Deploy.s.sol\11155111\run-latest.json'
-    $broadcastLasna = Join-Path $tradeguardDir 'broadcast\Deploy.s.sol\5318007\run-latest.json'
-    if (Test-Path $broadcastSepolia) { Copy-Item $broadcastSepolia (Join-Path $deployRoot 'sepolia-broadcast.json') -Force }
-    if (Test-Path $broadcastLasna) { Copy-Item $broadcastLasna (Join-Path $deployRoot 'lasna-broadcast.json') -Force }
+    $activateBroadcast = Join-Path $tradeguardDir 'broadcast\Deploy.s.sol\5318007\run-latest.json'
+    if (Test-Path $activateBroadcast) { Copy-Item $activateBroadcast (Join-Path $deployRoot 'lasna-activate-broadcast.json') -Force }
 
     $summary = [ordered]@{
         generatedAt = (Get-Date).ToString('o')

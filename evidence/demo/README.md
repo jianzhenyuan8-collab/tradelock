@@ -1,15 +1,24 @@
-# Fresh demo evidence — pending
+# Fresh demo evidence
 
-**Status: PENDING P4.** No screenshots, hashes or addresses in this directory are fabricated.
+**P4 deployment: complete (2026-12-02). P4 transaction sequence and P5 recording: pending.**
 
-When the operator runs the fresh instance, save:
+- Deployment evidence: [`P4_DEPLOYMENT.md`](P4_DEPLOYMENT.md)
+- Addresses: `deployments/demo/20261202-034440/addresses.json`
+- Broadcast snapshots: `deployments/demo/20261202-034440/*-broadcast.json`
+- Frontend readback: `frontend/screenshots/new-demo-1440.png`
+- Cooldown: 300s
+- Vault free: 100 tUSDC; active: 0; Risk `locked=false`
 
-- `addresses.json` — copied from the broadcast/receipt reads;
-- `01-deposit.*`, `02-open.*`, `03-sync-lasna.*`, `04-callback.*`;
-- `05-loss-a.*`, `06-loss-b.*`, `07-locked.*`;
-- `08-third-open-failed.*` — Etherscan status 0 + decoded `LossStreakLock()`;
-- `09-existing-close.*`, `10-withdraw.*`;
-- `frontend-account.png`, `frontend-monitor.png`;
-- `recording.mp4` — real browser capture, no concept animation.
+Still to capture with a real wallet:
 
-Each item must show chain/block/tx hash/status and be labelled **TEST HARNESS** where the test pool is rebalanced.
+- `01-deposit` (already funded by deployment; optional)
+- `02-open`
+- `03-sync-lasna`
+- `04-callback`
+- `05-loss-a`, `06-loss-b`
+- `07-cooldown`
+- `08-next-open-while-cooling` — status 0 + `LossStreakLock()`
+- `09-existing-close`, `10-withdraw`
+- `recording.mp4` — real browser capture, no concept animation
+
+Do not fabricate hashes. The test pool is a TEST HARNESS, not Uniswap.

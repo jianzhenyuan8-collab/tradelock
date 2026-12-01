@@ -141,4 +141,4 @@ stateDiagram-v2
 | `TestV2Pair` | Sepolia | Reproducible V2-compatible test harness, not Uniswap |
 | `TestToken` | Sepolia | Valueless tUSDC/tMeme |
 
-The current real deployment and hashes are in `deployments/` and `evidence/P3_FINAL_REPORT.md`; the fresh demo instance is pending the operator’s signing key (`deployments/demo/README.md`).
+The current real deployment and hashes are in `deployments/` and `evidence/P3_FINAL_REPORT.md`; the fresh 2026-12-02 instance is in `deployments/demo/20261202-034440/` and `evidence/demo/P4_DEPLOYMENT.md` (deployment complete; sequence/recording pending).
