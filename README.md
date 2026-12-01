@@ -88,6 +88,17 @@ Default addresses point at the existing **locked** deployment, so the page shows
 
 Screenshots: [`frontend/screenshots/account-1440.png`](frontend/screenshots/account-1440.png), [`account-390.png`](frontend/screenshots/account-390.png).
 
+## Fresh demo deploy (one command)
+
+After funding a test wallet with Sepolia ETH and Lasna REACT:
+
+```powershell
+cd "D:\IT\project\Reactive Builder Camp\.tmp\tradelock-publish\tradeguard"
+powershell -ExecutionPolicy Bypass -File .\scripts\deploy-demo.ps1 -Cooldown 300
+```
+
+The script lists local keystores if `-Account` is omitted, prompts for the password locally, validates both chain IDs/balances, runs the four deployment steps, saves receipts under `deployments/demo/<timestamp>/`, and writes `frontend/.env.production`. It does not store the password and does not overwrite old deployments.
+
 ## Fresh demo status (P4/P5)
 
 - The old deployment remains permanently locked with `freeUsdc=0`; it is not reused. The **new source** has a 24h cooldown (deploy-configurable) and needs a fresh deployment to demonstrate it.

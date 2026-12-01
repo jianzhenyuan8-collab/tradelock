@@ -9,7 +9,7 @@ Updated: 2026-11-30 (Asia/Shanghai)
 | P2 Price/execution | complete (documented + tested) | `docs/SECURITY_MATRIX.md`; price/PnL tests |
 | P2.5 Cooldown | complete in source, not deployed | `RiskManager.cooldown/lockUntil`; test default 300s; `testCooldownExpiresAndAllowsOpen`; frontend cooldown UI |
 | P3 Frontend | complete (read-only QA; wallet write path not executed) | `frontend/`; React/Vite; direct chain reads; screenshots |
-| P4 Fresh demo deploy | blocked pending signing key + test funds | existing deployment is locked; no key/password in repo |
+| P4 Fresh demo deploy | blocked pending signing key + test funds; one-click script ready | `tradeguard/scripts/deploy-demo.ps1`; existing deployment is locked; no key/password in repo |
 | P5 Real recording | pending P4 | `docs/DEMO_RUNBOOK.md`; no fake recording |
 
 ## Guardrails

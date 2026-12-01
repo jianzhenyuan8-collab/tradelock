@@ -2,6 +2,17 @@
 
 Status: **BLOCKED at P4 deployment** (2026-11-30). The old deployment is permanently locked and has `freeUsdc=0`. A fresh instance is required, but this workspace has no `TRADEGUARD_PRIVATE_KEY` and the local Foundry keystores are password-protected; no password is stored in the repo. Do not invent a deployment.
 
+## One-click deployment
+
+A PowerShell orchestrator now exists:
+
+```powershell
+cd "D:\IT\project\Reactive Builder Camp\.tmp\tradelock-publish\tradeguard"
+powershell -ExecutionPolicy Bypass -File .\scripts\deploy-demo.ps1 -Account camp-deployer -Cooldown 300
+```
+
+It prompts for the keystore password locally, checks both chain IDs and balances, runs the four deploy scripts in order, parses the actual broadcast addresses, writes a dated folder under `deployments/demo/`, and writes `frontend/.env.production`. No password or private key is stored by the script. If no account is passed, it lists local keystores and prompts for the name.
+
 ## 0. Preconditions and guardrails
 
 - Sepolia ETH and Lasna REACT only; no mainnet funds.
