@@ -1,13 +1,14 @@
 # Fresh demo evidence
 
-**P4 deployment: complete (2026-12-02). P4 transaction sequence and P5 recording: pending.**
+**P4 deployment: complete. First take-profit: complete. P4 two-loss/cooldown sequence and P5 recording: pending.**
 
 - Deployment evidence: [`P4_DEPLOYMENT.md`](P4_DEPLOYMENT.md)
+- Take-profit evidence: [`P4_TAKEPROFIT.md`](P4_TAKEPROFIT.md)
 - Addresses: `deployments/demo/20261202-034440/addresses.json`
 - Broadcast snapshots: `deployments/demo/20261202-034440/*-broadcast.json`
-- Frontend readback: `frontend/screenshots/new-demo-1440.png`
+- Frontend readbacks: `frontend/screenshots/new-demo-1440.png`, `frontend/screenshots/p4-takeprofit-clean.png`
 - Cooldown: 300s
-- Vault free: 100 tUSDC; active: 0; Risk `locked=false`
+- Vault free: 111.682129 tUSDC after position #1; active: 0; Risk `locked=false`
 
 Still to capture with a real wallet:
 

@@ -1,6 +1,8 @@
 # P4 fresh demo deployment — 2026-12-02 03:44 (Asia/Shanghai)
 
-Status: **deployment complete; sequence/recording pending**. This is a new independent instance; old deployments/evidence are untouched.
+Status: **deployment complete; take-profit position #1 complete; two-loss/cooldown sequence and recording pending**. This is a new independent instance; old deployments/evidence are untouched.
+
+Take-profit evidence: [`P4_TAKEPROFIT.md`](P4_TAKEPROFIT.md).
 
 ## Addresses
 

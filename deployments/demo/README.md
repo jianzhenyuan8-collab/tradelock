@@ -18,14 +18,15 @@ See [`evidence/demo/P4_DEPLOYMENT.md`](../../evidence/demo/P4_DEPLOYMENT.md) for
 | Deployer / Vault owner | `0xAFDF23f148BFaA585418F02d1DD120Fd81211C7f` |
 
 - Cooldown: **300 seconds**
-- Vault free: **100 tUSDC**
+- Vault free: **111.682129 tUSDC** after position #1 take-profit
 - Active positions: **0**
-- Risk: `locked=false`, `opensToday=0`, `lossToday=0`
+- Risk: `locked=false`, `opensToday=1`, `lossToday=0`
 - Frontend readback: **ARMED**
+- Take-profit evidence: [`evidence/demo/P4_TAKEPROFIT.md`](../../evidence/demo/P4_TAKEPROFIT.md)
 
 ## Pending
 
-The deployment is complete. The P4 open/exit sequence and P5 real recording have **not** been executed yet. A browser wallet that controls the Vault owner is required for the frontend write path.
+The deployment and position #1 take-profit are complete. The two-loss/cooldown sequence and P5 real recording have **not** been executed yet. A browser wallet that controls the Vault owner is required for the remaining frontend/recording steps.
 
 ## Older attempts
 

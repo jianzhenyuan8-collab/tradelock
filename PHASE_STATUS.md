@@ -9,7 +9,7 @@ Updated: 2026-11-30 (Asia/Shanghai)
 | P2 Price/execution | complete (documented + tested) | `docs/SECURITY_MATRIX.md`; price/PnL tests |
 | P2.5 Cooldown | complete in source, not deployed | `RiskManager.cooldown/lockUntil`; test default 300s; `testCooldownExpiresAndAllowsOpen`; frontend cooldown UI |
 | P3 Frontend | complete (read-only QA; wallet write path not executed) | `frontend/`; React/Vite; direct chain reads; screenshots |
-| P4 Fresh demo deploy | deployment complete; transaction sequence pending | `deployments/demo/20261202-034440`; `evidence/demo/P4_DEPLOYMENT.md`; Vault `0x3b69…E77E`, free 100, ARMED |
+| P4 Fresh demo deploy | deployment + position #1 take-profit complete; two-loss/cooldown sequence pending | `deployments/demo/20261202-034440`; `evidence/demo/P4_DEPLOYMENT.md`; `P4_TAKEPROFIT.md`; Vault free 111.68, active 0, ARMED |
 | P5 Real recording | pending P4 sequence | real browser wallet + TEST HARNESS sequence needed; no concept footage |
 
 ## Guardrails
