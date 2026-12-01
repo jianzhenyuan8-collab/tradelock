@@ -13,6 +13,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\deploy-demo.ps1 -Account camp
 
 It prompts for the keystore password locally, checks both chain IDs and balances, runs the four deploy scripts in order, parses the actual broadcast addresses, writes a dated folder under `deployments/demo/`, and writes `frontend/.env.production`. No password or private key is stored by the script. If no account is passed, it lists local keystores and prompts for the name.
 
+The deploy calls use `--gas-limit 5000000`: the original core `deposit(100e6)` was estimated at 379,139 gas, which is enough for the transfer/event but not for the `nonReentrant` exit, producing `ReentrancySentryOOG` and status 0. The explicit limit avoids that estimator edge.
+
 ## 0. Preconditions and guardrails
 
 - Sepolia ETH and Lasna REACT only; no mainnet funds.

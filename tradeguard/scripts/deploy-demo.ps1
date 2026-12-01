@@ -1,4 +1,4 @@
-#requires -Version 5.1
+﻿#requires -Version 5.1
 <#
     TradeGuard one-click fresh demo deployment.
     - Never reads the keystore password; Foundry prompts locally.
@@ -47,7 +47,7 @@ function Get-AddressFromOutput([string]$Text, [string]$Key) {
 function Invoke-ForgeScript([string]$Label, [string]$Rpc, [string]$ScriptFile, [string]$LogFile) {
     Write-Host ""
     Write-Host "== $Label ==" -ForegroundColor Cyan
-    $output = & forge script $ScriptFile --rpc-url $Rpc --account $env:TRADEGUARD_ACCOUNT --broadcast -vv 2>&1 | Tee-Object -FilePath $LogFile
+    $output = & forge script $ScriptFile --rpc-url $Rpc --account $env:TRADEGUARD_ACCOUNT --broadcast -vv --gas-limit 5000000 2>&1 | Tee-Object -FilePath $LogFile
     $code = $LASTEXITCODE
     if ($code -ne 0) {
         Fail "$Label failed with exit code $code. Review $LogFile"
