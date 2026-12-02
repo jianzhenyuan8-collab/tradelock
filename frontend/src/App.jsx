@@ -405,11 +405,12 @@ export default function App() {
         <div className="brand">
           <span className="mark" aria-hidden="true">TL</span>
           <div>
-            <strong>TradeGuard</strong>
+            <strong>TradeLock</strong>
             <small>PLAN-ENFORCED TESTNET</small>
           </div>
         </div>
         <div className="top-actions">
+          <a className="showcase-link" href="/scroll/v4/">展示页 ↗</a>
           <span className={`network ${walletChain === config.chainId ? 'ok' : ''}`}>
             Sepolia · {config.chainId}
           </span>
@@ -425,6 +426,7 @@ export default function App() {
 
       <main className="page">
         <section className="hero">
+          <span className="hero-orb" aria-hidden="true" />
           <div>
             <span className="eyebrow">ACCOUNT / PLAN / POSITIONS</span>
             <h1>你的计划，<em>在链上执行。</em></h1>
@@ -722,6 +724,7 @@ export default function App() {
           <div>
             这只限制 Vault 内资金与开仓入口，不控制用户的其他钱包。价格是 spot，不是生产级预言机。
           </div>
+          <div className="footer-brand">TradeLock · powered by TradeGuard contracts</div>
         </footer>
       </main>
     </div>

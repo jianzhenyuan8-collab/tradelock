@@ -43,7 +43,7 @@ Check the exact live form fields; the typical set is:
 
 | Field | What to provide |
 | --- | --- |
-| Project name | TradeLock / TradeGuard |
+| Project name | TradeLock (engine: TradeGuard contracts) |
 | Tagline | On-chain enforcement for a trader's risk plan |
 | Track | Reactive Network / DeFi risk & automation (choose the live track) |
 | Logo | use the existing TradeLock/TradeGuard mark or a clean square logo |
