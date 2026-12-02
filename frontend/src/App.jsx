@@ -31,6 +31,7 @@ export default function App() {
   const [walletChain, setWalletChain] = useState(null);
   const [data, setData] = useState(null);
   const [positions, setPositions] = useState([]);
+  const [lastUpdated, setLastUpdated] = useState(null);
   const [callbackLogs, setCallbackLogs] = useState([]);
   const [callbackLogError, setCallbackLogError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -149,7 +150,21 @@ export default function App() {
       const positionResults = await Promise.all(
         ids.map(async (id) => {
           const position = await vault.positions(id);
-          if (!position.active) return null;
+          if (!position.active) {
+            return {
+              id,
+              active: false,
+              remaining: position.remaining,
+              cost: position.costRemaining,
+              realized: position.realizedPnl,
+              value: 0n,
+              unrealized: 0n,
+              stop: false,
+              take: false,
+              watch: null,
+              watchError: '',
+            };
+          }
           const threshold = await vault.thresholdReached(id);
           let watch = null;
           let watchError = '';
@@ -165,6 +180,7 @@ export default function App() {
           const value = (position.remaining * spotPriceE6) / 10n ** 18n;
           return {
             id,
+            active: true,
             remaining: position.remaining,
             cost: position.costRemaining,
             realized: position.realizedPnl,
@@ -177,9 +193,12 @@ export default function App() {
           };
         })
       );
-      const nextPositions = positionResults.filter(Boolean);
+      const nextPositions = positionResults
+        .filter(Boolean)
+        .sort((a, b) => (b.active === a.active ? b.id - a.id : b.active ? 1 : -1));
 
       setPositions(nextPositions);
+      setLastUpdated(new Date());
       setData({
         owner,
         freeUsdc,
@@ -244,7 +263,7 @@ export default function App() {
 
   useEffect(() => {
     load();
-    const timer = window.setInterval(load, 15_000);
+    const timer = window.setInterval(load, 8_000);
     return () => window.clearInterval(timer);
   }, [load]);
 
@@ -544,7 +563,19 @@ export default function App() {
             </div>
             <div className="monitor-meta">
               <span>spot {data ? fmtPrice(data.spotPriceE6) : '—'} USDC/tMEME</span>
-              <span>{data ? `${data.activeCount.toString()} active` : '—'}</span>
+              <span>
+                {data
+                  ? `${data.activeCount.toString()} active · ${positions.length} total`
+                  : '—'}
+              </span>
+              <button className="monitor-refresh" type="button" onClick={load} disabled={loading}>
+                {loading ? '刷新中…' : '刷新'}
+              </button>
+              <span className="monitor-updated">
+                {lastUpdated
+                  ? `更新 ${lastUpdated.toLocaleTimeString('zh-CN', { hour12: false })}`
+                  : '—'}
+              </span>
             </div>
           </div>
 
@@ -559,12 +590,8 @@ export default function App() {
 
           {positions.length === 0 ? (
             <div className="empty">
-              <b>当前没有活跃仓位</b>
-              <span>
-                {data?.locked
-                  ? '当前部署处于锁定/冷静期；已有仓位退出路径不受影响，新增开仓等待观察期结束。'
-                  : '可开仓后，这里会显示剩余 Meme、成本、当前价值、止盈止损和 Reactive 监听。'}
-              </span>
+              <b>还没有开仓记录</b>
+              <span>开仓后会在这里显示仓位；平仓后保留历史记录，并每 8 秒从链上刷新一次。</span>
             </div>
           ) : (
             <div className="positions">
@@ -574,26 +601,57 @@ export default function App() {
                   : 0n;
                 const callback = callbackFor(position.id);
                 return (
-                  <article className={`position ${position.take ? 'is-take' : position.stop ? 'is-stop' : ''}`} key={position.id}>
+                  <article
+                    className={`position ${position.active ? '' : 'is-closed'} ${position.take ? 'is-take' : position.stop ? 'is-stop' : ''}`}
+                    key={position.id}
+                  >
                     <div className="position-head">
                       <div>
                         <span className="eyebrow">POSITION #{String(position.id).padStart(2, '0')}</span>
-                        <strong>{fmtToken(position.remaining)} tMEME</strong>
+                        <strong>
+                          {position.active ? `${fmtToken(position.remaining)} tMEME` : '已平仓'}
+                        </strong>
                       </div>
-                      <span className="chip">{position.take ? 'TAKE' : position.stop ? 'STOP' : 'OPEN'}</span>
+                      <span className="chip">
+                        {position.active
+                          ? position.take
+                            ? 'TAKE'
+                            : position.stop
+                              ? 'STOP'
+                              : 'OPEN'
+                          : 'CLOSED'}
+                      </span>
                     </div>
                     <div className="position-grid">
-                      <div><span>Cost</span><b>{fmtUsdc(position.cost)}</b></div>
-                      <div><span>Current value</span><b>{fmtUsdc(position.value)}</b></div>
-                      <div><span>Entry</span><b>{fmtPrice(entryPrice)}</b></div>
+                      <div><span>Cost</span><b>{position.active ? fmtUsdc(position.cost) : '—'}</b></div>
+                      <div><span>Current value</span><b>{position.active ? fmtUsdc(position.value) : '—'}</b></div>
+                      <div><span>Entry</span><b>{position.active ? fmtPrice(entryPrice) : '—'}</b></div>
                       <div><span>Current</span><b>{fmtPrice(data.spotPriceE6)}</b></div>
-                      <div><span>Unrealized</span><b className={pnlClass(position.unrealized)}>{fmtUsdc(position.unrealized)}</b></div>
-                      <div><span>Stop / take</span><b>{fmtUsdc((position.cost * 9000n) / 10000n, 2)} / {fmtUsdc((position.cost * 15000n) / 10000n, 2)}</b></div>
+                      <div>
+                        <span>{position.active ? 'Unrealized' : 'Realized'}</span>
+                        <b className={pnlClass(position.active ? position.unrealized : position.realized)}>
+                          {fmtUsdc(position.active ? position.unrealized : position.realized)}
+                        </b>
+                      </div>
+                      <div>
+                        <span>Stop / take</span>
+                        <b>
+                          {position.active
+                            ? `${fmtUsdc((position.cost * 9000n) / 10000n, 2)} / ${fmtUsdc((position.cost * 15000n) / 10000n, 2)}`
+                            : '—'}
+                        </b>
+                      </div>
                     </div>
                     <div className="position-foot">
                       <span className="watch">
-                        <i className={position.watch > 0 ? 'dot dot--ok' : 'dot'} />
-                        {position.watch > 0 ? `Reactive watch slot ${position.watch}` : position.watchError ? 'Lasna read unavailable' : 'No reactive watch'}
+                        <i className={position.active && position.watch > 0 ? 'dot dot--ok' : 'dot'} />
+                        {position.active
+                          ? position.watch > 0
+                            ? `Reactive watch slot ${position.watch}`
+                            : position.watchError
+                              ? 'Lasna read unavailable'
+                              : 'No reactive watch'
+                          : 'Watch removed after close'}
                       </span>
                       <span className="callback">
                         {callback
@@ -603,22 +661,28 @@ export default function App() {
                             : 'No callback event found'}
                       </span>
                     </div>
-                    <div className="position-actions">
-                      <button
-                        className="button button--dark"
-                        onClick={() => close(position.id, position.remaining)}
-                        disabled={!isOwner || Boolean(busy)}
-                      >
-                        {busy === `Close #${position.id}` ? '提交中…' : 'Close at market'}
-                      </button>
-                      <button
-                        className="button button--ghost"
-                        onClick={() => inKind(position.id)}
-                        disabled={!isOwner || Boolean(busy)}
-                      >
-                        Emergency in-kind
-                      </button>
-                    </div>
+                    {position.active ? (
+                      <div className="position-actions">
+                        <button
+                          className="button button--dark"
+                          onClick={() => close(position.id, position.remaining)}
+                          disabled={!isOwner || Boolean(busy)}
+                        >
+                          {busy === `Close #${position.id}` ? '提交中…' : 'Close at market'}
+                        </button>
+                        <button
+                          className="button button--ghost"
+                          onClick={() => inKind(position.id)}
+                          disabled={!isOwner || Boolean(busy)}
+                        >
+                          Emergency in-kind
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="position-settled">
+                        Settled on-chain · realized {fmtUsdc(position.realized)}
+                      </div>
+                    )}
                   </article>
                 );
               })}
