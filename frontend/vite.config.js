@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react';
 // is not available during a plain page review. Production should set absolute
 // VITE_SEPOLIA_RPC / VITE_LASNA_RPC values.
 export default defineConfig({
+  base: './',
   plugins: [react()],
   server: {
     host: '127.0.0.1',

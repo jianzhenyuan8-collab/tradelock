@@ -101,11 +101,14 @@ The script lists local keystores if `-Account` is omitted, prompts for the passw
 
 ## Fresh demo status (P4/P5)
 
-- A fresh instance is deployed: **20261202-034440**; Vault `0x3b69D229Ea949830711fFaC3e196418B8558E77E`; free 100 tUSDC; `locked=false`; cooldown 300s.
+- A fresh instance is deployed: **20261202-034440**; Vault `0x3b69D229Ea949830711fFaC3e196418B8558E77E`; after position #1 take-profit, free 111.682129 tUSDC; position #1 realized +11.682129.
+- Two losing positions have also auto-closed; see [`evidence/demo/P4_TAKEPROFIT.md`](evidence/demo/P4_TAKEPROFIT.md) and the latest readback.
 - Full addresses/readback: [`evidence/demo/P4_DEPLOYMENT.md`](evidence/demo/P4_DEPLOYMENT.md).
-- The P4 open/exit sequence and P5 real recording are still pending; they require a browser wallet controlling the Vault owner.
+- Showcase (old read-only five-screen proof): `http://127.0.0.1:8124/scroll/v3/`
+- New app (Account / Plan / Monitor): `http://127.0.0.1:8124/app/`; the showcase topbar/home links to it.
+- Submission checklist: [`docs/SUBMISSION.md`](docs/SUBMISSION.md).
+- The P4 retained-position/cooldown/exit sequence and P5 real recording are still pending.
 - The previous film is concept/animation and must not be presented as the new real recording.
-- The old deployment remains locked and is not reused.
 
 
 ## Deployed on testnets (valueless assets)
