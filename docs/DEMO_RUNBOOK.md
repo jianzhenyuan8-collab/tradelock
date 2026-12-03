@@ -1,13 +1,17 @@
-# P4/P5 Demo Runbook 鈥?fresh instance + real recording
+# P4/P5 demo runbook — fresh instance + real recording
 
-Status: **P4 deployment complete (2026-12-02 03:44); transaction sequence and P5 recording pending.** The fresh instance is `deployments/demo/20261202-034440`, Vault `0x3b69D229Ea949830711fFaC3e196418B8558E77E`, free 100 tUSDC, cooldown 300s, `locked=false`. The old deployment remains permanently locked and is not reused.
+Status: **historical (2026-12-02 P4).** The current instance is
+`deployments/demo/20261204-022816` (Vault
+`0x1c3e5d14224e37967967FAcEE9f72Bd7d4cAEca4`, cooldown 300 s). The steps below
+are kept as the runbook for deploying a fresh two-chain instance. The P3
+deployment remains permanently locked and is not reused.
 
 ## One-click deployment
 
 A PowerShell orchestrator now exists:
 
 ```powershell
-cd "D:\IT\project\Reactive Builder Camp\.tmp\tradelock-publish\tradeguard"
+cd tradeguard
 powershell -ExecutionPolicy Bypass -File .\scripts\deploy-demo.ps1 -Account camp-deployer -Cooldown 300
 ```
 

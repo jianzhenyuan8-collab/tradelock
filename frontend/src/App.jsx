@@ -427,7 +427,6 @@ export default function App() {
           </div>
         </div>
         <div className="top-actions">
-          <a className="showcase-link" href="/scroll/v4-en/">Showcase ↗</a>
           <span className={`network ${walletChain === config.chainId ? 'ok' : ''}`}>
             Sepolia · {config.chainId}
           </span>

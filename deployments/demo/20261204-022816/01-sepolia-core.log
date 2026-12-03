@@ -1,0 +1,35 @@
+No files changed, compilation skipped
+Script ran successfully.
+
+== Logs ==
+  TEST_USDC= 0x682F95a08C03BE80e0adc2BC019A763409c7ebF2
+  TEST_MEME= 0x890Cc659c5832EBc22DCC60D330ef20cb79DBB29
+  TEST_V2_PAIR= 0x1e0aD595C16931AEE4F9F14808aDdDA16EEA0247
+  RISK_MANAGER= 0x8Fe1796f60d544611daA476E38cbb2DfDF6E20Fc
+  RISK_COOLDOWN= 300
+  TRADEGUARD_VAULT= 0x1c3e5d14224e37967967FAcEE9f72Bd7d4cAEca4
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 11155111
+
+Estimated max fee per gas: 0.000007174 gwei
+Estimated base fee per gas: 0.000003453 gwei
+Estimated max priority fee per gas: 0.000000268 gwei
+
+Estimated total gas used for script: 91320960
+
+Estimated amount required: 0.00000065513656704 ETH
+
+==========================
+
+
+==========================
+
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+
+Transactions saved to: tradeguard/broadcast\Deploy.s.sol\11155111\run-latest.json
+
+Sensitive values saved to: tradeguard/cache\Deploy.s.sol\11155111\run-latest.json

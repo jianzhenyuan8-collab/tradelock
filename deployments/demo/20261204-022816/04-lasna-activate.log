@@ -1,0 +1,27 @@
+No files changed, compilation skipped
+Script ran successfully.
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 5318007
+
+Estimated max fee per gas: 200.000000001 gwei
+Estimated base fee per gas: 100 gwei
+Estimated max priority fee per gas: 0.000000001 gwei
+
+Estimated total gas used for script: 144330
+
+Estimated amount required: 0.02886600000014433 ETH
+
+==========================
+
+
+==========================
+
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+
+Transactions saved to: tradeguard/broadcast\Deploy.s.sol\5318007\run-latest.json
+
+Sensitive values saved to: tradeguard/cache\Deploy.s.sol\5318007\run-latest.json

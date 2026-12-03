@@ -1,0 +1,30 @@
+No files changed, compilation skipped
+Script ran successfully.
+
+== Logs ==
+  TRADEGUARD_CALLBACK= 0x2CE97682f582cde5430965FC7269590A20301cf0
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 11155111
+
+Estimated max fee per gas: 0.000008281 gwei
+Estimated base fee per gas: 0.000003992 gwei
+Estimated max priority fee per gas: 0.000000297 gwei
+
+Estimated total gas used for script: 10676676
+
+Estimated amount required: 0.000000088413553956 ETH
+
+==========================
+
+
+==========================
+
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+
+Transactions saved to: tradeguard/broadcast\Deploy.s.sol\11155111\run-latest.json
+
+Sensitive values saved to: tradeguard/cache\Deploy.s.sol\11155111\run-latest.json

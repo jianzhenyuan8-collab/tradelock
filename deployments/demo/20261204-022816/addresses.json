@@ -1,0 +1,20 @@
+{
+    "generatedAt":  "2026-12-04T02:32:46.5855683+08:00",
+    "chainIds":  {
+                     "lasna":  5318007,
+                     "sepolia":  11155111
+                 },
+    "account":  "reactive-bounce-test",
+    "user":  "0xAFDF23f148BFaA585418F02d1DD120Fd81211C7f",
+    "cooldownSeconds":  300,
+    "coreBlock":  "12264648",
+    "contracts":  {
+                      "testUsdc":  "0x682F95a08C03BE80e0adc2BC019A763409c7ebF2",
+                      "testMeme":  "0x890Cc659c5832EBc22DCC60D330ef20cb79DBB29",
+                      "testV2Pair":  "0x1e0aD595C16931AEE4F9F14808aDdDA16EEA0247",
+                      "riskManager":  "0x8Fe1796f60d544611daA476E38cbb2DfDF6E20Fc",
+                      "tradeGuardVault":  "0x1c3e5d14224e37967967FAcEE9f72Bd7d4cAEca4",
+                      "tradeGuardReactive":  "0x3010077E0ddcdaDd7C2dBA47e453529F1d9F8083",
+                      "tradeGuardCallback":  "0x2CE97682f582cde5430965FC7269590A20301cf0"
+                  }
+}

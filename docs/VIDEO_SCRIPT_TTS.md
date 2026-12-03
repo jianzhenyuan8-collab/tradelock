@@ -27,7 +27,7 @@
 TTS 文本在 `docs/tts/en/scene-XX.txt`，可直接重生成：
 
 ```powershell
-$env:PYTHONPATH='D:\IT\project\Reactive Builder Camp\.tmp\tts'
+$env:PYTHONPATH='<tts-tooling>'
 
 python -m edge_tts `
   -f docs/tts/en/scene-01.txt `

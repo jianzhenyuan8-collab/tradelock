@@ -4,4 +4,4 @@ dist/
 .env
 .env.local
 .env.*.local
-.env.production
+# .env.production is committed: it contains public testnet addresses only.

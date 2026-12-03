@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TradeLock V4 — P3 historical showcase</title>
+  <meta name="description" content="P3 historical snapshot (2026-11-28) of the TradeLock five-screen experience: trade gate, position monitor, Reactive event flow, on-chain evidence, and terminal verification. Read-only Sepolia / Lasna data with a snapshot fallback." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e9e7e1'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%230b0b0c' stroke-width='1.6'/%3E%3Cpath d='M12 16.5l3 3 5.5-6' fill='none' stroke='%23b42318' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./scroll.css?v=20261202b" />
+  <link rel="stylesheet" href="./theme.css?v=20261202b" />
+</head>
+<body data-chapter="home">
+  <div class="noise" aria-hidden="true"></div>
+
+  <!-- The one visual anchor: it persists across all five chapters. -->
+  <div class="orb" id="orb" data-tone="locked" aria-hidden="true">
+    <div class="orb__body">
+      <div class="orb__fallback"></div>
+      <div class="orb__veil"></div>
+      <span class="orb__ring orb__ring--outer"></span>
+      <span class="orb__ring orb__ring--inner"></span>
+      <span class="orb__pulse"></span>
+      <span class="orb__tick"></span>
+      <span class="orb__badge" id="orb-badge"><i></i><span>LOCKED</span></span>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="TradeLock home">
+      <span class="brand__mark" aria-hidden="true">TL</span>
+      <span class="brand__name">TradeLock</span>
+      <span class="brand__tag">P3 SNAPSHOT · 2026-11-28</span>
+    </a>
+
+    <nav class="topnav" aria-label="Five-screen navigation">
+      <a href="#home" data-page="home" class="is-active"><i>01</i><span>Home</span></a>
+      <a href="#position" data-page="position"><i>02</i><span>Positions</span></a>
+      <a href="#relay" data-page="relay"><i>03</i><span>Event</span></a>
+      <a href="#evidence" data-page="evidence"><i>04</i><span>Evidence</span></a>
+      <a href="#verify" data-page="verify"><i>05</i><span>Verify</span></a>
+    </nav>
+
+    <div class="topbar__right">
+      <div class="toplive" id="toplive"><i></i><span>SYNCING</span></div>
+      <a class="topbar__app" href="../../app/">Vault console <span>↗</span></a>
+    </div>
+  </header>
+
+  <aside class="rail" aria-label="Chapter index">
+    <a href="#home" data-rail="home" class="is-active"><b>01</b><span class="rail__line"></span><em>Gate</em></a>
+    <a href="#position" data-rail="position"><b>02</b><span class="rail__line"></span><em>Position</em></a>
+    <a href="#relay" data-rail="relay"><b>03</b><span class="rail__line"></span><em>Event</em></a>
+    <a href="#evidence" data-rail="evidence"><b>04</b><span class="rail__line"></span><em>Evidence</em></a>
+    <a href="#verify" data-rail="verify"><b>05</b><span class="rail__line"></span><em>Verify</em></a>
+  </aside>
+
+  <main>
+    <!-- 01 · GATE ---------------------------------------------------------->
+    <section class="chapter chapter--home is-active" id="home" data-chapter="home" data-title="Home · Trade gate">
+      <div class="chapter__inner">
+        <header class="chapter__head">
+          <div class="kicker"><b>01</b><span>Home / Trade gate</span><i></i><em>Risk state</em></div>
+          <h1>Now,<br /><em>you cannot open.</em></h1>
+          <p class="chapter__lead">Risk rules are locked; the next open will be rejected.</p>
+          <div class="head__links">
+            <a href="#position">Four positions <span>↘</span></a>
+            <a href="#evidence">20 on-chain receipts <span>↗</span></a>
+            <a class="head__app" href="../../app/">Open new Vault console <span>↗</span></a>
+          </div>
+        </header>
+
+        <section class="gate glass-surface" data-reveal aria-label="On-chain trade gate status">
+          <div class="gate__top">
+            <div class="gate__identity">
+              <span class="pill pill--locked" id="home-status"><i></i><span>Locked</span></span>
+            </div>
+            <div class="gate__reason">
+              <b id="home-reason">Two consecutive losses → permanent lock (P3 rule)</b>
+            </div>
+          </div>
+
+          <div class="gate__metrics">
+            <div class="metric">
+              <span>Opens today</span>
+              <b id="home-opens">3 / 3</b>
+            </div>
+            <div class="metric metric--loss">
+              <span>Daily loss</span>
+              <b id="home-loss">$4.4986</b>
+              <small>Budget $5.0000</small>
+            </div>
+            <div class="metric">
+              <span>Vault free</span>
+              <b id="home-vault">0.000000</b>
+            </div>
+          </div>
+        </section>
+
+        <a class="scroll-cue" href="#position">
+          <span class="scroll-cue__line"></span>
+          <span>Scroll</span>
+          <span class="scroll-cue__next">02 / Position monitor</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6" /></svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- 02 · POSITION ------------------------------------------------------>
+    <section class="chapter chapter--position" id="position" data-chapter="position" data-title="Position monitor">
+      <div class="chapter__inner">
+        <header class="chapter__head">
+          <div class="kicker"><b>02</b><span>Position monitor</span><i></i><em>Exit records</em></div>
+          <h1>Four positions,<br /><em>how they ended.</em></h1>
+          <p class="chapter__lead">All four are closed. Select one to inspect entry, exit, size, and result.</p>
+          <div class="head__links"><a class="head__app" href="../../app/">Open live position monitor <span>↗</span></a><span class="head__note">Historical snapshot · P3</span></div>
+        </header>
+
+        <div class="position-tabs" role="tablist" aria-label="Select a position">
+          <button class="position-tab" data-pos="1" role="tab" aria-selected="false">
+            <b>01</b><span>+11.682129</span><i>Take-profit</i>
+          </button>
+          <button class="position-tab is-active" data-pos="2" role="tab" aria-selected="true">
+            <b>02</b><span>+5.215520</span><i>Manual</i>
+          </button>
+          <button class="position-tab" data-pos="3" role="tab" aria-selected="false">
+            <b>03</b><span>−2.178803</span><i>Stop-loss</i>
+          </button>
+          <button class="position-tab" data-pos="4" role="tab" aria-selected="false">
+            <b>04</b><span>−2.319821</span><i>Stop-loss</i>
+          </button>
+        </div>
+
+        <div class="position-stage">
+          <div class="chart-panel glass-surface" data-reveal>
+            <div class="panel__top">
+              <span>Exit path</span>
+              <span id="chart-caption">Position 02 · Manual</span>
+              <span id="chart-block">#12228818</span>
+            </div>
+            <svg id="position-chart" class="chart-svg" viewBox="0 0 1000 360" role="img" aria-label="Price path, entry, take-profit, stop-loss, and exit for the selected position"></svg>
+            <div class="chart-legend">
+              <span><i class="legend-line"></i>Pool price</span>
+              <span><i class="legend-dot legend-dot--tp"></i>Take-profit</span>
+              <span><i class="legend-dot legend-dot--sl"></i>Stop-loss</span>
+            </div>
+          </div>
+
+          <aside class="position-metrics glass-surface" data-reveal aria-label="Selected position metrics">
+            <div class="position-pnl">
+              <span>Realized PnL</span>
+              <b id="pos-pnl">+5.215520</b>
+              <small>tUSDC <span id="pos-return">+26.08%</span></small>
+            </div>
+            <div class="metric-row"><span>Entry</span><b id="pos-entry">0.070410</b></div>
+            <div class="metric-row"><span>Exit</span><b id="pos-exit">0.088787</b></div>
+            <div class="metric-row"><span>Size</span><b id="pos-size">20.000000 tUSDC</b></div>
+            <div class="metric-row metric-row--reason"><span>Trigger</span><b id="pos-reason">Manual close after lock</b></div>
+            <div class="position-links">
+              <span id="pos-block">#12228818</span>
+              <a id="pos-tx" href="#" target="_blank" rel="noreferrer noopener">View receipt ↗</a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 · RELAY --------------------------------------------------------->
+    <section class="chapter chapter--relay" id="relay" data-chapter="relay" data-title="Event flow">
+      <div class="chapter__inner">
+        <header class="chapter__head">
+          <div class="kicker"><b>03</b><span>Event flow</span><i></i><em>ASYNC / CROSS-CHAIN</em></div>
+          <h1>One entry,<br /><em>across two chains.</em></h1>
+          <p class="chapter__lead">User opens → Vault records the position → Lasna subscribes → Callback returns to Sepolia to recheck and execute. Event-driven, not polling.</p>
+        </header>
+
+        <div class="wire glass-surface" data-reveal>
+          <div class="wire__head">
+            <div>
+              <span class="kicker">ASYNC EVENT TRACE</span>
+              <span class="wire__sub">Position #1 · open → subscribe → sync → callback → exit</span>
+            </div>
+            <div class="wire__legend">
+              <span><i class="wire-key wire-key--sync"></i>sync call</span>
+              <span><i class="wire-key wire-key--async"></i>async event</span>
+              <span><i class="wire-key wire-key--chain"></i>cross-chain</span>
+            </div>
+          </div>
+
+          <div class="wire__scroll">
+            <svg class="wire__svg" viewBox="0 0 1180 430" role="img" aria-label="Sequence: user opens, Reactive subscribes, async callback exits">
+              <defs>
+                <radialGradient id="wg" cx="34%" cy="24%" r="76%">
+                  <stop offset="0" stop-color="#ffffff" stop-opacity="0.98"/>
+                  <stop offset="0.56" stop-color="#eef5f1" stop-opacity="0.94"/>
+                  <stop offset="1" stop-color="#c8d9d0" stop-opacity="0.9"/>
+                </radialGradient>
+                <marker id="arrowSync" markerWidth="7" markerHeight="7" refX="6.4" refY="3.5" orient="auto">
+                  <path d="M0,0 L7,3.5 L0,7 Z" fill="#5d6963"/>
+                </marker>
+                <marker id="arrowAsync" markerWidth="7" markerHeight="7" refX="6.4" refY="3.5" orient="auto">
+                  <path d="M0,0 L7,3.5 L0,7 Z" fill="#067647"/>
+                </marker>
+              </defs>
+
+              <rect x="0" y="0" width="730" height="430" fill="#f5f8f6" opacity="0.72"/>
+              <rect x="730" y="0" width="230" height="430" fill="#edf7f1" opacity="0.9"/>
+              <rect x="960" y="0" width="220" height="430" fill="#f5f8f6" opacity="0.72"/>
+              <text class="wire-chain-label" x="365" y="15" text-anchor="middle">SEPOLIA</text>
+              <text class="wire-chain-label wire-chain-label--lasna" x="845" y="15" text-anchor="middle">LASNA / REACTIVE</text>
+              <text class="wire-chain-label" x="1070" y="15" text-anchor="middle">SEPOLIA</text>
+
+              <g class="wire-actor wire-actor--user">
+                <circle cx="65" cy="31" r="12" fill="url(#wg)" stroke="#8e9d95" stroke-width="1"/>
+                <circle cx="65" cy="31" r="3" fill="#20241f"/>
+                <text x="65" y="62" text-anchor="middle" class="wire-name">USER</text>
+                <text x="65" y="76" text-anchor="middle" class="wire-chain">EOA</text>
+              </g>
+              <g class="wire-actor">
+                <circle cx="250" cy="31" r="12" fill="url(#wg)" stroke="#8e9d95" stroke-width="1"/>
+                <circle cx="250" cy="31" r="3" fill="#39483f"/>
+                <text x="250" y="62" text-anchor="middle" class="wire-name">VAULT</text>
+                <text x="250" y="76" text-anchor="middle" class="wire-chain">SEPOLIA</text>
+              </g>
+              <g class="wire-actor">
+                <circle cx="435" cy="31" r="12" fill="url(#wg)" stroke="#8e9d95" stroke-width="1"/>
+                <circle cx="435" cy="31" r="3" fill="#39483f"/>
+                <text x="435" y="62" text-anchor="middle" class="wire-name">RISK</text>
+                <text x="435" y="76" text-anchor="middle" class="wire-chain">SEPOLIA</text>
+              </g>
+              <g class="wire-actor">
+                <circle cx="620" cy="31" r="12" fill="url(#wg)" stroke="#8e9d95" stroke-width="1"/>
+                <circle cx="620" cy="31" r="3" fill="#39483f"/>
+                <text x="620" y="62" text-anchor="middle" class="wire-name">PAIR</text>
+                <text x="620" y="76" text-anchor="middle" class="wire-chain">TEST HARNESS</text>
+              </g>
+              <g class="wire-actor wire-actor--lasna">
+                <circle cx="850" cy="31" r="12" fill="url(#wg)" stroke="#067647" stroke-width="1.2"/>
+                <circle cx="850" cy="31" r="3" fill="#067647"/>
+                <text x="850" y="62" text-anchor="middle" class="wire-name">LASNA</text>
+                <text x="850" y="76" text-anchor="middle" class="wire-chain">REACTIVE</text>
+              </g>
+              <g class="wire-actor">
+                <circle cx="1080" cy="31" r="12" fill="url(#wg)" stroke="#8e9d95" stroke-width="1"/>
+                <circle cx="1080" cy="31" r="3" fill="#39483f"/>
+                <text x="1080" y="62" text-anchor="middle" class="wire-name">CALLBACK</text>
+                <text x="1080" y="76" text-anchor="middle" class="wire-chain">SEPOLIA</text>
+              </g>
+
+              <line class="wire-life" x1="65" y1="88" x2="65" y2="420"/>
+              <line class="wire-life" x1="250" y1="88" x2="250" y2="420"/>
+              <line class="wire-life" x1="435" y1="88" x2="435" y2="420"/>
+              <line class="wire-life" x1="620" y1="88" x2="620" y2="420"/>
+              <line class="wire-life wire-life--lasna" x1="850" y1="88" x2="850" y2="420"/>
+              <line class="wire-life" x1="1080" y1="88" x2="1080" y2="420"/>
+
+              <text class="wire-step" x="14" y="103">01</text>
+              <line class="wire-arrow wire-arrow--sync" x1="65" y1="100" x2="244" y2="100" marker-end="url(#arrowSync)"/>
+              <text class="wire-msg" x="157" y="94" text-anchor="middle">openPosition(minOut)</text>
+
+              <text class="wire-step" x="14" y="128">02</text>
+              <line class="wire-arrow wire-arrow--sync" x1="250" y1="125" x2="429" y2="125" marker-end="url(#arrowSync)"/>
+              <text class="wire-msg" x="340" y="119" text-anchor="middle">authorizeOpen()</text>
+
+              <text class="wire-step" x="14" y="153">03</text>
+              <line class="wire-arrow wire-arrow--return" x1="435" y1="150" x2="256" y2="150" marker-end="url(#arrowSync)"/>
+              <text class="wire-msg" x="345" y="144" text-anchor="middle">opensToday++ · loss budget</text>
+
+              <text class="wire-step" x="14" y="178">04</text>
+              <line class="wire-arrow wire-arrow--sync" x1="250" y1="175" x2="614" y2="175" marker-end="url(#arrowSync)"/>
+              <text class="wire-msg" x="432" y="169" text-anchor="middle">swap USDC → MEME</text>
+
+              <text class="wire-step" x="14" y="203">05</text>
+              <line class="wire-arrow wire-arrow--async" x1="250" y1="200" x2="844" y2="200" marker-end="url(#arrowAsync)"/>
+              <text class="wire-msg wire-msg--async" x="547" y="194" text-anchor="middle">PositionOpened(id, entry, cost)</text>
+              <circle class="wire-packet" r="2.6" fill="#067647">
+                <animateMotion dur="2.8s" repeatCount="indefinite" path="M250,200 L844,200"/>
+              </circle>
+
+              <text class="wire-step" x="14" y="228">06</text>
+              <path class="wire-arrow wire-arrow--async" d="M850,225 C910,225 910,237 850,237" marker-end="url(#arrowAsync)"/>
+              <text class="wire-msg wire-msg--async" x="895" y="219" text-anchor="middle">watch(id, entry)</text>
+
+              <text class="wire-step" x="14" y="253">07</text>
+              <line class="wire-arrow wire-arrow--async" x1="620" y1="250" x2="844" y2="250" marker-end="url(#arrowAsync)"/>
+              <text class="wire-msg wire-msg--async" x="732" y="244" text-anchor="middle">Sync(reserve0, reserve1)</text>
+
+              <text class="wire-step" x="14" y="278">08</text>
+              <line class="wire-arrow wire-arrow--async" x1="850" y1="275" x2="1074" y2="275" marker-end="url(#arrowAsync)"/>
+              <text class="wire-msg wire-msg--async" x="962" y="269" text-anchor="middle">requestCallback(executeExit)</text>
+              <circle class="wire-packet" r="2.6" fill="#067647">
+                <animateMotion dur="2.2s" repeatCount="indefinite" path="M850,275 L1074,275"/>
+              </circle>
+
+              <text class="wire-step" x="14" y="303">09</text>
+              <line class="wire-arrow wire-arrow--sync" x1="1080" y1="300" x2="256" y2="300" marker-end="url(#arrowSync)"/>
+              <text class="wire-msg" x="668" y="294" text-anchor="middle">recheck live price · exitFromCallback()</text>
+
+              <text class="wire-step" x="14" y="328">10</text>
+              <line class="wire-arrow wire-arrow--sync" x1="250" y1="325" x2="614" y2="325" marker-end="url(#arrowSync)"/>
+              <text class="wire-msg" x="432" y="319" text-anchor="middle">swap MEME → USDC</text>
+
+              <text class="wire-step" x="14" y="353">11</text>
+              <line class="wire-arrow wire-arrow--sync" x1="250" y1="350" x2="429" y2="350" marker-end="url(#arrowSync)"/>
+              <text class="wire-msg" x="340" y="344" text-anchor="middle">recordExit() · pnl / streak</text>
+
+              <text class="wire-step" x="14" y="378">12</text>
+              <line class="wire-arrow wire-arrow--async" x1="250" y1="375" x2="844" y2="375" marker-end="url(#arrowAsync)"/>
+              <text class="wire-msg wire-msg--async" x="547" y="369" text-anchor="middle">PositionClosed(id) · remove watch</text>
+            </svg>
+          </div>
+
+          <div class="wire__caption">
+            <span class="kicker">ASYNC SEMANTICS</span>
+            <p>Vault emits the position event. Lasna subscribes and forwards it. The callback returns to Sepolia, rechecks price and thresholds, then lets the Vault execute. Cross-chain delivery is at-least-once; position state and remaining make duplicates harmless.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 · EVIDENCE ------------------------------------------------------>
+    <section class="chapter chapter--evidence" id="evidence" data-chapter="evidence" data-title="On-chain evidence">
+      <div class="chapter__inner">
+        <header class="chapter__head">
+          <div class="kicker"><b>04</b><span>On-chain evidence</span><i></i><em>20 receipts</em></div>
+          <h1>20 receipts,<br /><em>checked one by one.</em></h1>
+          <p class="chapter__lead">20 transactions read back from chain: status, block, hash. Receipt 18 has status 0: the third open attempt after lock.</p>
+        </header>
+
+        <div class="evidence-summary" data-reveal>
+          <div><span>Txns</span><b id="ev-total">20</b></div>
+          <div><span>Verified</span><b id="ev-verified">…</b></div>
+          <div><span>Failed txns</span><b id="ev-revert">1</b></div>
+          <div><span>Chain state</span><b id="ev-state">…</b></div>
+          <span class="livepill" id="ev-rpc"><i></i><span>Live</span></span>
+        </div>
+
+        <div class="ledger glass-surface" data-reveal>
+          <div class="ledger__bar">
+            <div class="ledger__filters" role="group" aria-label="Filter receipts">
+              <button data-filter="all" class="is-active">All</button>
+              <button data-filter="sepolia">Sepolia</button>
+              <button data-filter="lasna">Lasna</button>
+              <button data-filter="reverted">Failed</button>
+            </div>
+            <span class="ledger__note" id="ledger-note">Sorted by block · click a row to open the explorer</span>
+          </div>
+          <div class="ledger__head" aria-hidden="true">
+            <span>Block</span><span>Chain</span><span>Action</span><span>Status</span><span>Tx</span>
+          </div>
+          <div class="ledger__body" id="ledger-body" role="table" aria-label="20 on-chain receipts">
+            <noscript>JavaScript is required to read on-chain receipts.</noscript>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 · VERIFY -------------------------------------------------------->
+    <section class="chapter chapter--verify" id="verify" data-chapter="verify" data-title="Verify">
+      <div class="chapter__inner">
+        <header class="chapter__head">
+          <div class="kicker"><b>05</b><span>Verify</span><i></i><em>Read-only</em></div>
+          <h1>In the terminal,<br /><em>verify receipts.</em></h1>
+          <p class="chapter__lead">Read-only: <code>eth_call</code> + <code>eth_getTransactionReceipt</code>. 20 receipts, 18 state checks. No private key, no broadcast.</p>
+        </header>
+
+        <div class="verify-grid" data-reveal>
+          <div class="terminal">
+            <div class="terminal__bar">
+              <i></i><i></i><i></i>
+              <span>verify-onchain.ps1</span>
+              <span class="terminal__mode">Read-only</span>
+            </div>
+            <pre class="terminal__code" id="verify-code">cd site
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-onchain.ps1</pre>
+            <div class="terminal__out">
+              <span class="terminal__prompt">PS&gt;</span>
+              <span>RESULT: PASS — 62 on-chain checks matched onchain.json</span>
+              <i class="cursor" aria-hidden="true"></i>
+            </div>
+            <div class="terminal__actions">
+              <button type="button" id="copy-command" data-copy>Copy command</button>
+              <span>No signing · no broadcast · read-only</span>
+            </div>
+          </div>
+
+          <aside class="verify-side glass-surface">
+            <div class="health">
+              <span class="livepill" id="verify-live"><i></i><span>Live</span></span>
+              <b id="verify-state">—</b>
+              <small id="verify-blocks">Reading blocks…</small>
+            </div>
+            <ol class="verify-steps">
+              <li><b>01</b><span>Open the <code>tradelock-web</code> directory</span></li>
+              <li><b>02</b><span>Run the read-only verification script</span></li>
+              <li><b>03</b><span>Done when <code>RESULT: PASS</code> appears</span></li>
+            </ol>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="hud" aria-label="Page progress">
+    <div class="hud__chapter"><b id="hud-num">01</b><span id="hud-title">Home · Trade gate</span></div>
+    <div class="hud__progress"><i id="hud-bar"></i></div>
+    <div class="hud__dots" aria-label="Page navigation">
+      <a href="#home" data-jump="home" class="is-active">01</a>
+      <a href="#position" data-jump="position">02</a>
+      <a href="#relay" data-jump="relay">03</a>
+      <a href="#evidence" data-jump="evidence">04</a>
+      <a href="#verify" data-jump="verify">05</a>
+    </div>
+    <div class="hud__hint"><span>SCROLL</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6" /></svg></div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

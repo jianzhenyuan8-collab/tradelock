@@ -1,44 +1,65 @@
-# TradeGuard Frontend (MVP)
+# TradeGuard frontend (MVP)
 
-Minimal React + Vite frontend for the existing single-user TradeGuard deployment. It is intentionally not the read-only V3 proof page: this is the wallet-facing Account / Trade Plan / Position Monitor surface.
+Wallet-facing Account / Trade Plan / Position Monitor for the TradeGuard
+contracts. It reads the Vault, RiskManager, test pair, token balances, Lasna
+watch slots and Callback logs directly from the configured contracts; it does
+not use mock data. If the RPC or Lasna read fails, the UI reports the failure
+instead of inventing numbers.
 
 ## Run
 
-```powershell
+```bash
 cd frontend
-npm.cmd install
-npm.cmd run dev
+npm install
+npm run dev
 ```
 
-Open <http://127.0.0.1:5174/>. Development uses `vite.config.js` to proxy Sepolia/Lasna RPC and avoid browser CORS.
+Open <http://127.0.0.1:5174/>. Development uses the Vite proxy in
+`vite.config.js` so the browser stays same-origin; the addresses come from
+`.env.development` (committed, public testnet values).
 
-Production:
+## Build
 
-```powershell
-copy .env.example .env.production
-# edit VITE_* addresses and absolute RPC URLs
-npm.cmd run build
+```bash
+cd frontend
+npm install
+npm run build
 ```
+
+`vite.config.js` sets `base: './'`, so `dist/` works from any static path. The
+committed `.env.production` points at deployment `20261204-022816`; replace the
+`VITE_*` addresses (or copy `.env.example`) for your own instance.
+
+To publish the console as part of the showcase site, replace `site/app/` with
+`frontend/dist/` after building.
 
 ## What it does
 
-- **Account**: connects a browser wallet, shows Vault owner/free USDC/wallet USDC, deposits and withdraws only through the Vault. All writes require the connected wallet to equal `Vault.owner()`.
-- **Trade Plan**: fixed 20 tUSDC entry, 90% stop, 150% take, 3 opens/day, 5 tUSDC budget. `openPosition(minMemeOut)` quotes the fixed test pair and uses 99% of the quote as the minimum.
-- **Position Monitor**: reads every active `positions(id)` directly from the Vault; shows remaining Meme, cost, current spot value, unrealized PnL, 90/150 thresholds, RiskManager cooldown/lock/counters, Lasna `slotPlusOne` watch state, and recent Callback events.
-- **No mock data**: if the RPC or Lasna read fails, the UI reports the failure instead of inventing numbers.
-- **No factory**: the current contract has one immutable owner and one Vault. The UI shows the configured Vault and does not pretend to create one.
+- **Account**: connects a browser wallet, shows Vault owner/free USDC/wallet
+  USDC, deposits and withdraws only through the Vault. Writes require the
+  connected wallet to equal `Vault.owner()`.
+- **Trade Plan**: fixed 20 tUSDC entry, 90% stop, 150% take, 3 opens/day,
+  5 tUSDC pre-trade loss budget. `openPosition(minMemeOut)` quotes the fixed
+  test pair and uses 99% of the quote as the minimum.
+- **Position Monitor**: reads every active `positions(id)` from the Vault;
+  shows remaining Meme, cost, current spot value, unrealized PnL, 90/150
+  thresholds, RiskManager cooldown/lock/counters, Lasna `slotPlusOne` watch
+  state, and recent Callback events.
+- **No factory**: the current contract has one immutable owner and one Vault.
+  The UI shows the configured Vault and does not pretend to create one.
 
-## Fresh instance
+## Current instance
 
-The one-click deploy script writes `frontend/.env.production` and `frontend/.env.local` for the new instance. The latest deployed instance is `20261202-034440`; see `../evidence/demo/P4_DEPLOYMENT.md`.
+`20261204-022816` — Vault `0x1c3e5d14224e37967967FAcEE9f72Bd7d4cAEca4`,
+RiskManager `0x8Fe1796f60d544611daA476E38cbb2DfDF6E20Fc`, cooldown 300 s.
+See `deployments/demo/20261204-022816/addresses.json`. The earlier `P3`
+deployment is historical and permanently locked; it is not used by the console.
 
-## Important boundaries
+## Boundaries
 
-- Test-only tUSDC/tMEME and an admin-controlled V2-compatible test pool; **not Uniswap**.
+- Test-only tUSDC/tMEME and an admin-controlled V2-compatible test pool; **not
+  Uniswap**.
 - Spot price is not a production oracle.
-- The Vault cannot control the user's external wallet; it only constrains funds inside the Vault and the Vault's single open path.
-- The existing deployment is permanently locked and has `freeUsdc = 0`; a fresh demo needs a new deployment and updated VITE_* addresses. The new source uses a 24h default cooldown (deploy-configurable).
-
-## Environment
-
-See `.env.example`. The default addresses point at the existing locked demo so the read-only state can be inspected. Replace them after a fresh deployment. `VITE_FROM_BLOCK` controls the Callback log range.
+- The Vault cannot control the user's external wallet; it only constrains funds
+  inside the Vault and the Vault's single open path.
+- Not audited. Hackathon-grade prototype, not production infrastructure.

@@ -8,6 +8,22 @@ tradeguard/broadcast/
 .env
 tradeguard/.env
 
+# local working data (not part of the public repo)
+edit/
+submission/
+clean-preview/
+PACKAGING_REPORT_precleanup.md
+frontend/.env.local
+frontend/.env.*.bak*
+frontend/*.log
+site/*.log
+*.bak.*
+
+# failed/partial deploy attempts kept locally only
+deployments/demo/20261204-020212/
+deployments/demo/20261204-022403/
+deployments/demo/20261204-022606/
+
 # OS noise
 .DS_Store
 Thumbs.db

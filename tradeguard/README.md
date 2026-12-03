@@ -11,7 +11,7 @@ Dependencies are vendored under `lib/`: `reactive-lib-omni` at upstream commit `
 ## Operational limits
 
 - Opens: at most three per UTC day; exactly 20 tUSDC each; the owner must set a nonzero minimum Meme output.
-- Loss lock: two *closed positions* with negative total realized PnL permanently block new opens. Partial exits affect daily realized loss but only a final close affects the streak.
+- Loss lock: two *closed positions* with negative total realized PnL start a cooldown (`Locked`, then `CooldownStarted`); `RiskManager.cooldown` is fixed at deploy time. The old P3 deployment was permanent; the current test deployment uses 300 seconds. Partial exits affect daily realized loss but only a final close affects the streak.
 - Daily loss: an open is rejected if realized losses today plus the planned 2 tUSDC stop budget exceed 5 tUSDC. A price gap or slippage can make realized loss exceed 5; exits are never blocked to enforce the budget. This is a pre-trade risk rule, not an absolute loss guarantee.
 - Auto exit: spot value of remaining Meme reaches 90% or 150% of its remaining cost. Callback checks price and remaining quantity again. It rejects execution with over 3% slippage against current spot; it emits `ExitFailed` and leaves the position open if execution fails.
 - Manual close, partial reduction and free tUSDC withdrawal work while locked. This MVP has atomic swaps and no pending order, so there is no order to cancel. Emergency in-kind withdrawal writes off the remaining cost as loss before returning Meme to the owner.

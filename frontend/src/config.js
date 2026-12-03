@@ -1,22 +1,15 @@
 const env = import.meta.env;
 
-const DEFAULTS = {
-  vault: '0x6006d3a6a3fd973A01665374797498615F90FC49',
-  risk: '0x8a8DD298F0167b368792E98D710b2E5ecC1f84AE',
-  usdc: '0xE7734D7812a6A44A8F50656F7fAC7d24E9eA880b',
-  meme: '0x3010077E0ddcdaDd7C2dBA47e453529F1d9F8083',
-  pair: '0x310ec3712542f47b3dc0FCf28203329d754cc041',
-  callback: '0x079B95Ed4721fCAccB327d71a4fa51FcCed5A080',
-  reactive: '0x87CAb0b71dbE4514e9232a2494fC1B2fb9de24dF',
-};
-
-const address = (key) => (env[`VITE_${key}`] || DEFAULTS[key.toLowerCase()] || '').trim();
+// Addresses come from .env.production (committed; public testnet values only)
+// or from the hosting environment. No silent fallback to an older deployment:
+// a missing address surfaces a configuration error instead of plausible-but-wrong data.
+const address = (key) => (env[`VITE_${key}`] || '').trim();
 
 export const config = {
   chainId: Number(env.VITE_CHAIN_ID || 11155111),
   sepoliaRpc: (env.VITE_SEPOLIA_RPC || 'https://ethereum-sepolia-rpc.publicnode.com').trim(),
   lasnaRpc: (env.VITE_LASNA_RPC || 'https://lasna-rpc.rnk.dev').trim(),
-  fromBlock: Number(env.VITE_FROM_BLOCK || 12225614),
+  fromBlock: Number(env.VITE_FROM_BLOCK || 12264648),
   vault: address('VAULT'),
   risk: address('RISK'),
   usdc: address('USDC'),

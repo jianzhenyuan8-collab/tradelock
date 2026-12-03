@@ -1,0 +1,44 @@
+1
+00:00:00,100 --> 00:00:04,000
+Traders don't need another dashboard. They need a plan they can't break in the moment.
+交易者需要的不是又一个仪表盘，而是一个当下无法打破的计划。
+
+2
+00:00:04,300 --> 00:00:17,800
+TradeLock: a live Vault on Sepolia. Fixed plan: 20 USDC entry, 90% stop, 150% take-profit, 3 opens/day, 5 USDC loss budget.
+这是 TradeLock，Sepolia 上的真实测试网 Vault。计划固定：每笔 20 USDC，90% 止损，150% 止盈，每天 3 次开仓，每日亏损预算 5 USDC。
+
+3
+00:00:18,100 --> 00:00:23,000
+I open B at 7k, then C and D at 10k. B is the one I keep open.
+先在 7k 开 B，再在 10k 开 C、D；B 保留，C、D 用来制造两次亏损。
+
+4
+00:00:23,300 --> 00:00:29,900
+The pool drops to 9k. C and D hit their stops; B stays open.
+池子跌到 9k，C、D 触发止损，Callback 异步退出；B 仍然开着。
+
+5
+00:00:30,100 --> 00:00:33,300
+Two losing closes trigger a 300-second cooldown.
+两笔亏损触发 300 秒冷静期。
+
+6
+00:00:33,500 --> 00:00:39,700
+This is not a disabled button. The fourth open is a real transaction: status 0, LossStreakLock.
+这不是按钮变灰。第 4 笔真实上链，status 0，LossStreakLock。
+
+7
+00:00:40,000 --> 00:00:45,200
+B survives the lock, and can still close. Free USDC can still be withdrawn.
+B 扛过锁定期，仍然可以关闭；空闲 USDC 仍然可以提款。
+
+8
+00:00:45,500 --> 00:00:53,200
+Today this is Vault-level enforcement on a test harness. Next: a real oracle, user-defined plans, account-level enforcement.
+今天这是测试环境里的 Vault 级限制。下一步是真实预言机、用户自定义计划，以及账户级约束。
+
+9
+00:00:53,500 --> 00:00:55,800
+TradeLock. The plan is the contract.
+TradeLock。计划就是合约。

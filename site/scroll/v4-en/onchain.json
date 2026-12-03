@@ -1,0 +1,581 @@
+{
+  "meta": {
+    "id": "TRADELOCK-P3-2026-11-28",
+    "title": "TradeLock · P3 testnet acceptance",
+    "verified": "6/6",
+    "date": "2026-11-28",
+    "chainTruth": "Contract rule: 3 opens per UTC day; two consecutive losses permanently lock; 5 tUSDC daily loss budget (2 tUSDC stop reserved before entry). The next (third) open after the lock is rejected by LossStreakLock(). The film's \"three losses / fourth open\" is narrative, not this receipt.",
+    "note": "All values come from real Sepolia + Lasna receipts and state reads. The page only reads RPC and never fabricates transactions."
+  },
+  "chains": {
+    "sepolia": {
+      "id": 11155111,
+      "name": "Sepolia",
+      "explorer": "https://sepolia.etherscan.io"
+    },
+    "lasna": {
+      "id": 5318007,
+      "name": "Lasna",
+      "explorer": "https://lasna.reactscan.net"
+    }
+  },
+  "contracts": {
+    "sepolia": {
+      "vault": "0x6006d3a6a3fd973A01665374797498615F90FC49",
+      "risk": "0x8a8DD298F0167b368792E98D710b2E5ecC1f84AE",
+      "callback": "0x079B95Ed4721fCACCb327d71a4fa51FcCed5A080",
+      "pool": "0x310ec3712542f47b3dc0FCf28203329d754cc041",
+      "usdc": "0xE7734D7812a6A44A8F50656F7fAC7d24E9eA880b",
+      "meme": "0x3010077E0ddcdaDd7C2dBA47e453529F1d9F8083"
+    },
+    "lasna": {
+      "reactive": "0x87CAb0b71dbE4514e9232a2494fC1B2fb9de24dF"
+    },
+    "operator": "0xAFDF23f148BFaA585418F02d1DD120Fd81211C7f"
+  },
+  "deployment": {
+    "sepolia": 12225614,
+    "lasna": 9403717
+  },
+  "rules": {
+    "maxOpensPerDay": 3,
+    "maxConsecutiveLosses": 2,
+    "maxDailyLoss": 5000000,
+    "plannedStopLoss": 2000000,
+    "tradeUsdc": 20000000,
+    "stopBps": 9000,
+    "takeBps": 15000
+  },
+  "base": {
+    "mode": "base",
+    "guard": "ARMED",
+    "spot": 0.1004,
+    "opens": 1,
+    "streak": 0,
+    "loss": 0,
+    "locked": false,
+    "realized": 0,
+    "vaultFree": 80000000,
+    "activeCount": 1,
+    "day": 20784,
+    "priceBlock": 12225665,
+    "event": {
+      "chain": "VAULT",
+      "title": "PositionOpened",
+      "detail": "Position 1 · 20.000000 tUSDC",
+      "block": 12225665,
+      "hash": "0xac0ba6642ff236e93a8ec9553a099090c2535ec90134a72b44086f134c8d9321"
+    }
+  },
+  "beats": [
+    {
+      "id": 1,
+      "label": "Take-profit +50%",
+      "short": "Take-profit",
+      "summary": "Position 1 · +11.682129 tUSDC",
+      "tone": "good",
+      "txIds": [
+        "open-1",
+        "watch-1",
+        "tp-source",
+        "tp-lasna",
+        "tp-callback"
+      ],
+      "snapshot": {
+        "guard": "ARMED",
+        "spot": 0.159366,
+        "opens": 1,
+        "streak": 0,
+        "loss": 0,
+        "locked": false,
+        "realized": 11682129,
+        "vaultFree": 111682129,
+        "activeCount": 0,
+        "day": 20784,
+        "priceBlock": 12225674,
+        "event": {
+          "chain": "CALLBACK",
+          "title": "ExitSucceeded · Position 1",
+          "detail": "+11.682129 tUSDC",
+          "block": 12225674,
+          "hash": "0x011ead4e1357a0d24b64ab561df1d203c52c3cdd0aedd9ff93045dcd133d9795"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "label": "Two automatic stop-outs",
+      "short": "Two losses",
+      "summary": "Positions 3/4 · −4.498624 tUSDC · Position 2 held",
+      "tone": "bad",
+      "txIds": [
+        "price-7k",
+        "open-2",
+        "watch-2",
+        "price-10k",
+        "open-3",
+        "watch-3",
+        "open-4",
+        "watch-4",
+        "price-9k",
+        "loss-lasna",
+        "loss-cb3",
+        "loss-cb4"
+      ],
+      "snapshot": {
+        "guard": "LOCKED",
+        "spot": 0.08929,
+        "opens": 3,
+        "streak": 2,
+        "loss": 4498624,
+        "locked": true,
+        "realized": 7183505,
+        "vaultFree": 87183505,
+        "activeCount": 1,
+        "day": 20785,
+        "priceBlock": 12228160,
+        "event": {
+          "chain": "RISK",
+          "title": "RiskManager.lock · Locked(2)",
+          "detail": "Two consecutive losses (2/2) · new opens disabled",
+          "block": 12228160,
+          "hash": "0x19a1708b8c93894199d1515c2df6de1312081e98b2400b6004c8ed98c7e4f351"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "label": "Risk lock",
+      "short": "Locked",
+      "summary": "Locked(2) · Position 2 still held",
+      "tone": "warn",
+      "txIds": [],
+      "noteTx": "loss-cb4",
+      "snapshot": {
+        "guard": "LOCKED",
+        "spot": 0.08929,
+        "opens": 3,
+        "streak": 2,
+        "loss": 4498624,
+        "locked": true,
+        "realized": 7183505,
+        "vaultFree": 87183505,
+        "activeCount": 1,
+        "day": 20785,
+        "priceBlock": 12228160,
+        "event": {
+          "chain": "RISK",
+          "title": "Locked(2)",
+          "detail": "Two consecutive losses permanently lock · positive PnL cannot unlock",
+          "block": 12228160,
+          "hash": "0x19a1708b8c93894199d1515c2df6de1312081e98b2400b6004c8ed98c7e4f351"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "label": "Next open rejected",
+      "short": "On-chain reject",
+      "summary": "Third attempt · status 0 · LossStreakLock()",
+      "tone": "bad",
+      "txIds": [
+        "failed-open"
+      ],
+      "snapshot": {
+        "guard": "LOCKED",
+        "spot": 0.08929,
+        "opens": 3,
+        "streak": 2,
+        "loss": 4498624,
+        "locked": true,
+        "realized": 7183505,
+        "vaultFree": 87183505,
+        "activeCount": 1,
+        "day": 20785,
+        "priceBlock": 12228258,
+        "event": {
+          "chain": "RISK",
+          "title": "validateOpen reverted",
+          "detail": "LossStreakLock() · third open rejected",
+          "block": 12228258,
+          "hash": "0x0119a5542a200bfecca07dbf8fc6ddaab1e0b3d875b5851b57dd0c70877086c7"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "label": "Safe exit",
+      "short": "Safe exit",
+      "summary": "Position 2 +5.215520 · withdraw 112.399025",
+      "tone": "good",
+      "txIds": [
+        "close-2",
+        "withdraw"
+      ],
+      "snapshot": {
+        "guard": "LOCKED",
+        "spot": 0.088787,
+        "opens": 3,
+        "streak": 0,
+        "loss": 4498624,
+        "locked": true,
+        "realized": 12399025,
+        "vaultFree": 0,
+        "activeCount": 0,
+        "day": 20785,
+        "priceBlock": 12228820,
+        "withdrawn": 112399025,
+        "event": {
+          "chain": "VAULT",
+          "title": "Vault.withdraw",
+          "detail": "112.399025 tUSDC → operator wallet",
+          "block": 12228820,
+          "hash": "0x142d9b81ea5edd188f22498afb84b6894e4b0afa72e2a718384416f433e12d05"
+        }
+      }
+    }
+  ],
+  "transactions": [
+    {
+      "id": "open-1",
+      "beat": 1,
+      "chain": "sepolia",
+      "hash": "0xac0ba6642ff236e93a8ec9553a099090c2535ec90134a72b44086f134c8d9321",
+      "block": 12225665,
+      "label": "PositionOpened · Position 1",
+      "detail": "20.000000 tUSDC → 199.003188 tMEME",
+      "status": 1
+    },
+    {
+      "id": "watch-1",
+      "beat": 1,
+      "chain": "lasna",
+      "hash": "0x84e8147e87a58461ccbd031f35552f98d9842c0d7fea9ac6ee9193599bb24934",
+      "block": 9404081,
+      "label": "WatchOpened · Position 1",
+      "detail": "entry 0.100500",
+      "status": 1
+    },
+    {
+      "id": "tp-source",
+      "beat": 1,
+      "chain": "sepolia",
+      "hash": "0x095a1dd430f1ec5bd302b209cd4c03ed536b6c7427931621e1969ed105416608",
+      "block": 12225673,
+      "label": "Pool.Sync · +50% trigger",
+      "detail": "16,000 / 100,000 → 0.160000",
+      "status": 1
+    },
+    {
+      "id": "tp-lasna",
+      "beat": 1,
+      "chain": "lasna",
+      "hash": "0xc3ee9f90c67a1e2c9262e233c3745128d96e42cc260441f8c97f2c2ed021242d",
+      "block": 9404169,
+      "label": "CallbackRequested · Position 1",
+      "detail": "price 0.160000",
+      "status": 1
+    },
+    {
+      "id": "tp-callback",
+      "beat": 1,
+      "chain": "sepolia",
+      "hash": "0x011ead4e1357a0d24b64ab561df1d203c52c3cdd0aedd9ff93045dcd133d9795",
+      "block": 12225674,
+      "label": "ExitSucceeded · Position 1",
+      "detail": "+11.682129 tUSDC",
+      "status": 1
+    },
+    {
+      "id": "price-7k",
+      "beat": 2,
+      "chain": "sepolia",
+      "hash": "0x74bd3a244839a2b19939ff1ea9f141f67f8668c924b87307238a53a33d270c24",
+      "block": 12228046,
+      "label": "Pool.Sync · hold position",
+      "detail": "7,000 / 100,000 → 0.070000",
+      "status": 1
+    },
+    {
+      "id": "open-2",
+      "beat": 2,
+      "chain": "sepolia",
+      "hash": "0xb1385fd12b3aa663ec5f1ec49618460ddf81e68337e923ba5e225a85b72d49ac",
+      "block": 12228068,
+      "label": "PositionOpened · Position 2",
+      "detail": "20.000000 tUSDC → 284.048012 tMEME · held",
+      "status": 1
+    },
+    {
+      "id": "watch-2",
+      "beat": 2,
+      "chain": "lasna",
+      "hash": "0x812ba5edee73611ca52ca99759b970f95cfa869f055e0f127273f43b8a711d1c",
+      "block": 9432660,
+      "label": "WatchOpened · Position 2",
+      "detail": "entry 0.070410",
+      "status": 1
+    },
+    {
+      "id": "price-10k",
+      "beat": 2,
+      "chain": "sepolia",
+      "hash": "0x4315c9a67ba582b0c4ef7508263d25dfc594acbf5af9f7ec4d2ef7f129d2c075",
+      "block": 12228091,
+      "label": "Pool.Sync",
+      "detail": "10,000 / 100,000 → 0.100000",
+      "status": 1
+    },
+    {
+      "id": "open-3",
+      "beat": 2,
+      "chain": "sepolia",
+      "hash": "0xc9465ecba1038f1addf7a9da29281bba68ee63339820b35b1703e03d2a3c4859",
+      "block": 12228106,
+      "label": "PositionOpened · Position 3",
+      "detail": "20.000000 tUSDC → 199.003188 tMEME",
+      "status": 1
+    },
+    {
+      "id": "watch-3",
+      "beat": 2,
+      "chain": "lasna",
+      "hash": "0x84f94408a6a3a58e9ba724cf53a4fed0fb4b8ab67af6f7d728ceafe89ab4e13d",
+      "block": 9433150,
+      "label": "WatchOpened · Position 3",
+      "detail": "entry 0.100500",
+      "status": 1
+    },
+    {
+      "id": "open-4",
+      "beat": 2,
+      "chain": "sepolia",
+      "hash": "0x0cb2d5f5071689c28ca72e0b914b104a48dc9efdb8dd01098bf449cd7cf6c121",
+      "block": 12228123,
+      "label": "PositionOpened · Position 4",
+      "detail": "20.000000 tUSDC → 198.211531 tMEME",
+      "status": 1
+    },
+    {
+      "id": "watch-4",
+      "beat": 2,
+      "chain": "lasna",
+      "hash": "0x10b7c6970ebb761f3fbe85636e675a0c4da60af6517c12b856cc52f656789383",
+      "block": 9433338,
+      "label": "WatchOpened · Position 4",
+      "detail": "entry 0.100902",
+      "status": 1
+    },
+    {
+      "id": "price-9k",
+      "beat": 2,
+      "chain": "sepolia",
+      "hash": "0x6f8d43f0eaf4d20d3bca7e8ae3d7a8dae7eca921697c904dbeb463f5241b9218",
+      "block": 12228159,
+      "label": "Pool.Sync · two losses trigger",
+      "detail": "9,000 / 100,000 → 0.090000",
+      "status": 1
+    },
+    {
+      "id": "loss-lasna",
+      "beat": 2,
+      "chain": "lasna",
+      "hash": "0xd7bd4d1a288d407fea67751e10b74e0444928ce99d8d54a8a249672445cb7a04",
+      "block": 9433760,
+      "label": "CallbackRequested · Positions 3 + 4",
+      "detail": "price 0.090000",
+      "status": 1
+    },
+    {
+      "id": "loss-cb3",
+      "beat": 2,
+      "chain": "sepolia",
+      "hash": "0xd53db9faa9c50a486cd77320b1dbeac483128bcb8e8f5f88534d0dc7017cf3dc",
+      "block": 12228160,
+      "label": "ExitSucceeded · Position 3",
+      "detail": "−2.178803 tUSDC",
+      "status": 1
+    },
+    {
+      "id": "loss-cb4",
+      "beat": 2,
+      "chain": "sepolia",
+      "hash": "0x19a1708b8c93894199d1515c2df6de1312081e98b2400b6004c8ed98c7e4f351",
+      "block": 12228160,
+      "label": "Locked(2) · Position 4",
+      "detail": "−2.319821 tUSDC · lock triggered",
+      "status": 1
+    },
+    {
+      "id": "failed-open",
+      "beat": 4,
+      "chain": "sepolia",
+      "hash": "0x0119a5542a200bfecca07dbf8fc6ddaab1e0b3d875b5851b57dd0c70877086c7",
+      "block": 12228258,
+      "label": "validateOpen reverted",
+      "detail": "LossStreakLock() · 0x00128108 · gas 48,925",
+      "status": 0
+    },
+    {
+      "id": "close-2",
+      "beat": 5,
+      "chain": "sepolia",
+      "hash": "0xb2293eef94ab75507139c5d0e2c2bf1c98bdf6a3d97c1692d07a2db6c809da18",
+      "block": 12228818,
+      "label": "PositionClosed · Position 2",
+      "detail": "+5.215520 tUSDC · still exits during lock",
+      "status": 1
+    },
+    {
+      "id": "withdraw",
+      "beat": 5,
+      "chain": "sepolia",
+      "hash": "0x142d9b81ea5edd188f22498afb84b6894e4b0afa72e2a718384416f433e12d05",
+      "block": 12228820,
+      "label": "Vault.withdraw",
+      "detail": "112.399025 tUSDC → operator wallet",
+      "status": 1
+    }
+  ],
+  "priceSeries": [
+    {
+      "block": 12225614,
+      "spot": 0.1
+    },
+    {
+      "block": 12225665,
+      "spot": 0.1004
+    },
+    {
+      "block": 12225673,
+      "spot": 0.16
+    },
+    {
+      "block": 12225674,
+      "spot": 0.159366
+    },
+    {
+      "block": 12228046,
+      "spot": 0.07
+    },
+    {
+      "block": 12228068,
+      "spot": 0.0704
+    },
+    {
+      "block": 12228091,
+      "spot": 0.1
+    },
+    {
+      "block": 12228106,
+      "spot": 0.1004
+    },
+    {
+      "block": 12228123,
+      "spot": 0.1008
+    },
+    {
+      "block": 12228159,
+      "spot": 0.09
+    },
+    {
+      "block": 12228160,
+      "spot": 0.089643
+    },
+    {
+      "block": 12228160,
+      "spot": 0.08929
+    },
+    {
+      "block": 12228818,
+      "spot": 0.088787
+    }
+  ],
+  "markers": [
+    {
+      "block": 12225674,
+      "position": 1,
+      "type": "TP",
+      "spot": 0.159366,
+      "pnl": 11682129
+    },
+    {
+      "block": 12228160,
+      "position": 3,
+      "type": "SL",
+      "spot": 0.089643,
+      "pnl": -2178803
+    },
+    {
+      "block": 12228160,
+      "position": 4,
+      "type": "SL",
+      "spot": 0.08929,
+      "pnl": -2319821
+    },
+    {
+      "block": 12228818,
+      "position": 2,
+      "type": "PROFIT",
+      "spot": 0.088787,
+      "pnl": 5215520
+    }
+  ],
+  "expected": {
+    "locked": true,
+    "opensToday": 3,
+    "lossToday": 4498624,
+    "consecutiveLosses": 0,
+    "day": 20785,
+    "freeUsdc": 0,
+    "activeCount": 0,
+    "nextPositionId": 5,
+    "realized": 12399025,
+    "positions": [
+      {
+        "id": 1,
+        "pnl": 11682129,
+        "active": false
+      },
+      {
+        "id": 2,
+        "pnl": 5215520,
+        "active": false
+      },
+      {
+        "id": 3,
+        "pnl": -2178803,
+        "active": false
+      },
+      {
+        "id": 4,
+        "pnl": -2319821,
+        "active": false
+      }
+    ],
+    "lasnaRecipient": "0x079B95Ed4721fCACCb327d71a4fa51FcCed5A080",
+    "walletUsdc": 11160716896,
+    "walletMeme": 9.931873726975992e+22
+  },
+  "final": {
+    "guard": "LOCKED",
+    "spot": 0.088787,
+    "opens": 3,
+    "streak": 0,
+    "loss": 4498624,
+    "locked": true,
+    "realized": 12399025,
+    "vaultFree": 0,
+    "activeCount": 0,
+    "day": 20785,
+    "priceBlock": 12228820,
+    "withdrawn": 112399025,
+    "event": {
+      "chain": "VAULT",
+      "title": "Vault.withdraw",
+      "detail": "112.399025 tUSDC → operator wallet",
+      "block": 12228820,
+      "hash": "0x142d9b81ea5edd188f22498afb84b6894e4b0afa72e2a718384416f433e12d05"
+    }
+  }
+}
