@@ -132,6 +132,15 @@ export default function App() {
         account ? usdc.balanceOf(account) : Promise.resolve(null),
       ]);
 
+      // RiskManager stores opensToday/lossToday until _rollDay() runs on the
+      // next open/exit. On a new UTC day the contract would reset them, but
+      // this UI must preview that reset instead of blocking the open forever.
+      const currentUtcDay = Math.floor(Date.now() / 1000 / 86_400);
+      const dayRolled = Number(day) !== currentUtcDay;
+      const effectiveOpensToday = dayRolled ? 0n : opensToday;
+      const effectiveLossToday = dayRolled ? 0n : lossToday;
+      const effectiveConsecutiveLosses = dayRolled && !locked ? 0n : consecutiveLosses;
+
       // Older deployments have a permanent bool lock and no cooldown getters.
       // Keep the wallet UI usable against them, but show the legacy state honestly.
       let cooldown = null;
@@ -216,6 +225,10 @@ export default function App() {
         walletUsdc,
         cooldown,
         lockUntil,
+        dayRolled,
+        effectiveOpensToday,
+        effectiveLossToday,
+        effectiveConsecutiveLosses,
       });
 
       // Callback status is evidence, not decoration. If the public RPC cannot
@@ -284,12 +297,14 @@ export default function App() {
 
   const isOwner = Boolean(account && data?.owner && account.toLowerCase() === data.owner.toLowerCase());
   const noData = !data;
+  const todayOpens = data?.effectiveOpensToday ?? data?.opensToday;
+  const todayLoss = data?.effectiveLossToday ?? data?.lossToday;
   const canOpen =
     isOwner &&
     Boolean(data) &&
     !data.locked &&
-    data.opensToday < DAY_LIMIT &&
-    data.lossToday + PLANNED_STOP <= LOSS_BUDGET &&
+    todayOpens < DAY_LIMIT &&
+    todayLoss + PLANNED_STOP <= LOSS_BUDGET &&
     data.freeUsdc >= TRADE;
 
   const reasonForDisabledOpen = () => {
@@ -297,8 +312,8 @@ export default function App() {
     if (!isOwner) return '当前钱包不是 Vault owner';
     if (!data) return '等待链上状态';
     if (data.locked) return 'RiskManager 冷静期中：暂不能新增开仓';
-    if (data.opensToday >= DAY_LIMIT) return '今日开仓次数已用完';
-    if (data.lossToday + PLANNED_STOP > LOSS_BUDGET) return '日亏损预算不足';
+    if (todayOpens >= DAY_LIMIT) return '今日开仓次数已用完';
+    if (todayLoss + PLANNED_STOP > LOSS_BUDGET) return '日亏损预算不足';
     if (data.freeUsdc < TRADE) return 'Vault 可用 USDC 不足';
     return '';
   };
@@ -377,7 +392,7 @@ export default function App() {
     });
   };
 
-  const remainingOpen = data ? Number(DAY_LIMIT - data.opensToday) : null;
+  const remainingOpen = data ? Number(DAY_LIMIT - todayOpens) : null;
   const cooldownRemaining = data?.lockUntil
     ? Math.max(0, Number(data.lockUntil) - Math.floor(Date.now() / 1000))
     : null;
@@ -397,7 +412,9 @@ export default function App() {
       ? `两连亏冷静期：剩余 ${formatRemaining(cooldownRemaining)}；已有仓位仍可退出`
       : data.locked
         ? '旧部署永久锁定；当前代码的新部署使用冷静期'
-        : '规则生效中：每日 3 次、两连亏冷静期、5 USDC 预算';
+        : data.dayRolled
+          ? '新的 UTC 日：下一笔开仓会重置当日次数与亏损预算'
+          : '规则生效中：每日 3 次、两连亏冷静期、5 USDC 预算';
 
   return (
     <div className="app">
@@ -522,10 +539,16 @@ export default function App() {
             <div className="plan-facts">
               <div><span>Single entry</span><b>{fmtUsdc(TRADE, 0)} tUSDC</b></div>
               <div><span>Stop / Take</span><b>90% / 150%</b></div>
-              <div><span>Daily opens</span><b>{data ? `${data.opensToday.toString()} / ${DAY_LIMIT.toString()}` : '—'}</b></div>
-              <div><span>Loss budget</span><b>{data ? `${fmtUsdc(data.lossToday, 2)} / ${fmtUsdc(LOSS_BUDGET, 0)}` : '—'}</b></div>
+              <div><span>Daily opens</span><b>{data ? `${todayOpens.toString()} / ${DAY_LIMIT.toString()}` : '—'}</b></div>
+              <div><span>Loss budget</span><b>{data ? `${fmtUsdc(todayLoss, 2)} / ${fmtUsdc(LOSS_BUDGET, 0)}` : '—'}</b></div>
               <div><span>Cooldown</span><b>{data?.cooldown ? formatRemaining(Number(data.cooldown)) : data ? 'legacy' : '—'}</b></div>
             </div>
+
+            {data?.dayRolled && (
+              <p className="plan-reset">
+                新的 UTC 日已开始。链上会在下一笔开仓时执行日切，重置今日次数和亏损预算；昨天已实现的亏损仍保留在仓位历史。
+              </p>
+            )}
 
             <div className="plan-token">
               <div>
@@ -539,7 +562,12 @@ export default function App() {
               {busy === 'Open position' ? '提交中…' : 'Open 20 tUSDC position'}
             </button>
             {!canOpen && <p className="hint">{reasonForDisabledOpen()}</p>}
-            {canOpen && (
+            {canOpen && data?.dayRolled && (
+              <p className="hint">
+                新 UTC 日：本次开仓会先执行 RiskManager._rollDay()，再按重置后的次数/预算检查。
+              </p>
+            )}
+            {canOpen && !data?.dayRolled && (
               <p className="hint">
                 将调用 <code>Vault.openPosition(minMemeOut)</code>，minMemeOut 取当前报价的 99%。
               </p>
@@ -583,8 +611,19 @@ export default function App() {
 
           <div className="risk-strip">
             <div><span>Locked</span><b>{data ? String(data.locked) : '—'}</b></div>
-            <div><span>Cooldown</span><b>{data?.cooldown ? formatRemaining(Number(data.cooldown)) : data ? 'legacy' : '—'}</b></div>
-            <div><span>Consecutive losses</span><b>{data ? data.consecutiveLosses.toString() : '—'}</b></div>
+            <div>
+              <span>Cooldown</span>
+              <b>
+                {cooldownActive
+                  ? formatRemaining(cooldownRemaining)
+                  : data?.cooldown
+                    ? `设置 ${formatRemaining(Number(data.cooldown))}`
+                    : data
+                      ? 'legacy'
+                      : '—'}
+              </b>
+            </div>
+            <div><span>Consecutive losses</span><b>{data ? (data.effectiveConsecutiveLosses ?? data.consecutiveLosses).toString() : '—'}</b></div>
             <div><span>Opens left today</span><b>{remainingOpen === null ? '—' : Math.max(0, remainingOpen)}</b></div>
             <div><span>Vault free</span><b>{fmtUsdc(data?.freeUsdc, 2)}</b></div>
             <div><span>Reactive</span><b>{config.reactive ? short(config.reactive) : '—'}</b></div>
