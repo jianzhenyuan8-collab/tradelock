@@ -25,8 +25,10 @@ It is **not** a strategy engine, not a real DEX, and not a production oracle. Th
 - Foundry: **24/24 local tests**
 - React Account / Trade Plan / Position Monitor reads the new deployment
 - Showcase + app integration:
-  - Showcase: `http://127.0.0.1:8124/scroll/v4/`
-  - App: `http://127.0.0.1:8124/app/`
+  - English showcase: `http://127.0.0.1:8124/scroll/v4-en/`
+  - English app: `http://127.0.0.1:8124/app/`
+  - Chinese showcase (preserved): `http://127.0.0.1:8124/scroll/v4/`
+  - Chinese app build (preserved): `http://127.0.0.1:8124/app-zh-20261203/`
   - Previous showcase (rollback): `http://127.0.0.1:8124/scroll/v3/`
   - Previous app build (rollback): `http://127.0.0.1:8124/app-20261202-prev/`
   - The showcase has a “Vault 控制台” link at the top and on the home screen
