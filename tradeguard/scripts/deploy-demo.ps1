@@ -47,8 +47,17 @@ function Get-AddressFromOutput([string]$Text, [string]$Key) {
 function Invoke-ForgeScript([string]$Label, [string]$Rpc, [string]$ScriptFile, [string]$LogFile) {
     Write-Host ""
     Write-Host "== $Label ==" -ForegroundColor Cyan
-    $output = & forge script $ScriptFile --rpc-url $Rpc --account $env:TRADEGUARD_ACCOUNT --broadcast -vv --gas-estimate-multiplier 300 --slow --start-fresh 2>&1 | Tee-Object -FilePath $LogFile
-    $code = $LASTEXITCODE
+    # `--start-fresh` writes an ordinary "Archived ..." notice to stderr.
+    # Do not let the script's global Stop preference turn that notice into a
+    # terminating error before Foundry has even started broadcasting.
+    $previousErrorAction = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        $output = & forge script $ScriptFile --rpc-url $Rpc --account $env:TRADEGUARD_ACCOUNT --broadcast -vv --gas-estimate-multiplier 300 --slow --start-fresh 2>&1 | Tee-Object -FilePath $LogFile
+        $code = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $previousErrorAction
+    }
     if ($code -ne 0) {
         Fail "$Label failed with exit code $code. Review $LogFile"
     }
