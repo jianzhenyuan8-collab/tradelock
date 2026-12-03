@@ -52,7 +52,7 @@ export default function App() {
 
   const connect = async () => {
     if (!window.ethereum) {
-      setError('没有检测到浏览器钱包。请安装 MetaMask 或兼容钱包。');
+      setError('No browser wallet detected. Install MetaMask or a compatible wallet.');
       return;
     }
     try {
@@ -90,7 +90,7 @@ export default function App() {
       setSigner(await browser.getSigner());
       setWalletChain(config.chainId);
     } catch (err) {
-      setError(err?.shortMessage || err?.message || '连接钱包失败');
+      setError(err?.shortMessage || err?.message || 'Wallet connection failed');
     } finally {
       setBusy('');
     }
@@ -98,7 +98,7 @@ export default function App() {
 
   const load = useCallback(async () => {
     if (!config.vault || !config.risk) {
-      setError('前端缺少合约地址配置，请检查 .env。');
+      setError('Frontend is missing contract addresses. Check .env.');
       setLoading(false);
       return;
     }
@@ -268,7 +268,7 @@ export default function App() {
         }
       }
     } catch (err) {
-      setError(err?.shortMessage || err?.message || '链上读取失败');
+      setError(err?.shortMessage || err?.message || 'On-chain read failed');
     } finally {
       setLoading(false);
     }
@@ -308,19 +308,19 @@ export default function App() {
     data.freeUsdc >= TRADE;
 
   const reasonForDisabledOpen = () => {
-    if (!account) return '连接钱包后才能开仓';
-    if (!isOwner) return '当前钱包不是 Vault owner';
-    if (!data) return '等待链上状态';
-    if (data.locked) return 'RiskManager 冷静期中：暂不能新增开仓';
-    if (todayOpens >= DAY_LIMIT) return '今日开仓次数已用完';
-    if (todayLoss + PLANNED_STOP > LOSS_BUDGET) return '日亏损预算不足';
-    if (data.freeUsdc < TRADE) return 'Vault 可用 USDC 不足';
+    if (!account) return 'Connect your wallet to open a position';
+    if (!isOwner) return 'This wallet is not the Vault owner';
+    if (!data) return 'Waiting for on-chain state';
+    if (data.locked) return 'RiskManager cooldown: new opens are paused';
+    if (todayOpens >= DAY_LIMIT) return 'Daily open limit reached';
+    if (todayLoss + PLANNED_STOP > LOSS_BUDGET) return 'Daily loss budget exhausted';
+    if (data.freeUsdc < TRADE) return 'Not enough free USDC in the Vault';
     return '';
   };
 
   const run = async (label, action) => {
     if (!signer) {
-      setError('请先连接钱包');
+      setError('Connect your wallet first');
       return;
     }
     setBusy(label);
@@ -328,12 +328,12 @@ export default function App() {
     setNotice('');
     try {
       const tx = await action();
-      setNotice(`${label}：交易 ${tx.hash.slice(0, 12)}… 已提交`);
+      setNotice(`${label} submitted: ${tx.hash.slice(0, 12)}…`);
       await tx.wait();
-      setNotice(`${label}：交易已确认`);
+      setNotice(`${label} confirmed`);
       await load();
     } catch (err) {
-      setError(err?.shortMessage || err?.message || `${label}失败`);
+      setError(err?.shortMessage || err?.message || `${label} failed`);
     } finally {
       setBusy('');
     }
@@ -407,14 +407,14 @@ export default function App() {
   const callbackFor = (id) => callbackLogs.find((log) => log.positionId === String(id));
 
   const statusLabel = !data
-    ? '读取链上状态…'
+    ? 'Reading on-chain state…'
     : cooldownActive
-      ? `两连亏冷静期：剩余 ${formatRemaining(cooldownRemaining)}；已有仓位仍可退出`
+      ? `Cooldown: ${formatRemaining(cooldownRemaining)} remaining. Existing positions can still exit.`
       : data.locked
-        ? '旧部署永久锁定；当前代码的新部署使用冷静期'
+        ? 'Legacy deployment is permanently locked; the new deployment uses a cooldown.'
         : data.dayRolled
-          ? '新的 UTC 日：下一笔开仓会重置当日次数与亏损预算'
-          : '规则生效中：每日 3 次、两连亏冷静期、5 USDC 预算';
+          ? 'New UTC day: the next open resets daily opens and loss budget.'
+          : 'Rules active: 3 opens/day, 2-loss cooldown, 5 USDC budget.';
 
   return (
     <div className="app">
@@ -427,7 +427,7 @@ export default function App() {
           </div>
         </div>
         <div className="top-actions">
-          <a className="showcase-link" href="/scroll/v4/">展示页 ↗</a>
+          <a className="showcase-link" href="/scroll/v4-en/">Showcase ↗</a>
           <span className={`network ${walletChain === config.chainId ? 'ok' : ''}`}>
             Sepolia · {config.chainId}
           </span>
@@ -435,7 +435,7 @@ export default function App() {
             <span className="wallet">{short(account)}</span>
           ) : (
             <button className="button button--dark" onClick={connect} disabled={busy === 'connect'}>
-              {busy === 'connect' ? '连接中…' : '连接钱包'}
+              {busy === 'connect' ? 'Connecting…' : 'Connect wallet'}
             </button>
           )}
         </div>
@@ -446,9 +446,9 @@ export default function App() {
           <span className="hero-orb" aria-hidden="true" />
           <div>
             <span className="eyebrow">ACCOUNT / PLAN / POSITIONS</span>
-            <h1>你的计划，<em>在链上执行。</em></h1>
+            <h1>Your plan, <em>enforced on-chain.</em></h1>
             <p className="lede">
-              资金进入受控 Vault。开仓必须经过 RiskManager；锁定后新增开仓失败，已有仓位和平仓路径仍然开放。
+              Funds sit in a controlled Vault. Every open goes through RiskManager; when locked, new opens fail while existing positions and exits stay open.
             </p>
           </div>
           <div className={`status-card ${data?.locked ? 'locked' : data ? 'armed' : ''}`}>
@@ -471,14 +471,14 @@ export default function App() {
           </div>
         )}
         {notice && <div className="banner banner--notice">{notice}</div>}
-        {loading && !data && <div className="banner">读取链上状态中…</div>}
+        {loading && !data && <div className="banner">Reading on-chain state…</div>}
 
         <section className="grid">
           <article className="card account-card">
             <div className="card-head">
               <div>
                 <span className="eyebrow">A. ACCOUNT</span>
-                <h2>账户与 Vault</h2>
+                <h2>Account & Vault</h2>
               </div>
               <span className={`chip ${isOwner ? 'chip--ok' : ''}`}>
                 {isOwner ? 'OWNER' : account ? 'READ ONLY' : 'NOT CONNECTED'}
@@ -488,8 +488,8 @@ export default function App() {
             <div className="rows">
               <div className="row"><span>Vault</span><code>{short(config.vault, 8, 6)}</code></div>
               <div className="row"><span>Owner</span><code>{data ? short(data.owner, 8, 6) : '—'}</code></div>
-              <div className="row"><span>Vault 可用 USDC</span><b>{fmtUsdc(data?.freeUsdc)}</b></div>
-              <div className="row"><span>钱包 USDC</span><b>{fmtUsdc(data?.walletUsdc)}</b></div>
+              <div className="row"><span>Vault available USDC</span><b>{fmtUsdc(data?.freeUsdc)}</b></div>
+              <div className="row"><span>Wallet USDC</span><b>{fmtUsdc(data?.walletUsdc)}</b></div>
             </div>
 
             <div className="field-row">
@@ -503,7 +503,7 @@ export default function App() {
                 />
               </label>
               <button className="button" onClick={deposit} disabled={!isOwner || Boolean(busy)}>
-                {busy === 'Deposit' ? '提交中…' : 'Deposit'}
+                {busy === 'Deposit' ? 'Submitting…' : 'Deposit'}
               </button>
             </div>
             <div className="field-row">
@@ -518,18 +518,18 @@ export default function App() {
                 />
               </label>
               <button className="button" onClick={withdraw} disabled={!isOwner || Boolean(busy)}>
-                {busy === 'Withdraw' ? '提交中…' : 'Withdraw'}
+                {busy === 'Withdraw' ? 'Submitting…' : 'Withdraw'}
               </button>
             </div>
-            {!account && <p className="hint">连接钱包后可写入；当前页面仍会直接读取链上状态。</p>}
-            {account && !isOwner && <p className="hint">当前钱包不是 Vault owner，所有写操作已禁用。</p>}
+            {!account && <p className="hint">Connect a wallet to write. This page still reads directly from the chain.</p>}
+            {account && !isOwner && <p className="hint">This wallet is not the Vault owner. All writes are disabled.</p>}
           </article>
 
           <article className="card plan-card">
             <div className="card-head">
               <div>
                 <span className="eyebrow">B. TRADE PLAN</span>
-                <h2>开仓计划</h2>
+                <h2>Trade plan</h2>
               </div>
               <span className={`chip ${data?.locked ? 'chip--danger' : data ? 'chip--ok' : ''}`}>
                 {cooldownActive ? 'COOLDOWN' : data?.locked ? 'LOCKED' : data ? 'ACTIVE' : 'SYNCING'}
@@ -546,7 +546,7 @@ export default function App() {
 
             {data?.dayRolled && (
               <p className="plan-reset">
-                新的 UTC 日已开始。链上会在下一笔开仓时执行日切，重置今日次数和亏损预算；昨天已实现的亏损仍保留在仓位历史。
+                A new UTC day has started. The first open runs _rollDay and resets today's open count and loss budget; realized losses from yesterday stay in position history.
               </p>
             )}
 
@@ -559,17 +559,17 @@ export default function App() {
             </div>
 
             <button className="button button--primary button--wide" onClick={open} disabled={!canOpen || Boolean(busy)}>
-              {busy === 'Open position' ? '提交中…' : 'Open 20 tUSDC position'}
+              {busy === 'Open position' ? 'Submitting…' : 'Open 20 tUSDC position'}
             </button>
             {!canOpen && <p className="hint">{reasonForDisabledOpen()}</p>}
             {canOpen && data?.dayRolled && (
               <p className="hint">
-                新 UTC 日：本次开仓会先执行 RiskManager._rollDay()，再按重置后的次数/预算检查。
+                New UTC day: this open runs RiskManager._rollDay() before checking the reset counts and budget.
               </p>
             )}
             {canOpen && !data?.dayRolled && (
               <p className="hint">
-                将调用 <code>Vault.openPosition(minMemeOut)</code>，minMemeOut 取当前报价的 99%。
+                Calls <code>Vault.openPosition(minMemeOut)</code>; minMemeOut is 99% of the current quote.
               </p>
             )}
             <div className="risk-line">
@@ -589,7 +589,7 @@ export default function App() {
           <div className="card-head">
             <div>
               <span className="eyebrow">C. POSITION MONITOR</span>
-              <h2>仓位监控</h2>
+              <h2>Position monitor</h2>
             </div>
             <div className="monitor-meta">
               <span>spot {data ? fmtPrice(data.spotPriceE6) : '—'} USDC/tMEME</span>
@@ -599,11 +599,11 @@ export default function App() {
                   : '—'}
               </span>
               <button className="monitor-refresh" type="button" onClick={load} disabled={loading}>
-                {loading ? '刷新中…' : '刷新'}
+                {loading ? 'Refreshing…' : 'Refresh'}
               </button>
               <span className="monitor-updated">
                 {lastUpdated
-                  ? `更新 ${lastUpdated.toLocaleTimeString('zh-CN', { hour12: false })}`
+                  ? `Updated ${lastUpdated.toLocaleTimeString('en-US', { hour12: false })}`
                   : '—'}
               </span>
             </div>
@@ -617,7 +617,7 @@ export default function App() {
                 {cooldownActive
                   ? formatRemaining(cooldownRemaining)
                   : data?.cooldown
-                    ? `设置 ${formatRemaining(Number(data.cooldown))}`
+                    ? `Setting ${formatRemaining(Number(data.cooldown))}`
                     : data
                       ? 'legacy'
                       : '—'}
@@ -631,8 +631,8 @@ export default function App() {
 
           {positions.length === 0 ? (
             <div className="empty">
-              <b>还没有开仓记录</b>
-              <span>开仓后会在这里显示仓位；平仓后保留历史记录，并每 8 秒从链上刷新一次。</span>
+              <b>No positions yet</b>
+              <span>Opened positions appear here. Closed positions stay in history and refresh from chain every 8 seconds.</span>
             </div>
           ) : (
             <div className="positions">
@@ -650,7 +650,7 @@ export default function App() {
                       <div>
                         <span className="eyebrow">POSITION #{String(position.id).padStart(2, '0')}</span>
                         <strong>
-                          {position.active ? `${fmtToken(position.remaining)} tMEME` : '已平仓'}
+                          {position.active ? `${fmtToken(position.remaining)} tMEME` : 'Closed'}
                         </strong>
                       </div>
                       <span className="chip">
@@ -709,7 +709,7 @@ export default function App() {
                           onClick={() => close(position.id, position.remaining)}
                           disabled={!isOwner || Boolean(busy)}
                         >
-                          {busy === `Close #${position.id}` ? '提交中…' : 'Close at market'}
+                          {busy === `Close #${position.id}` ? 'Submitting…' : 'Close at market'}
                         </button>
                         <button
                           className="button button--ghost"
@@ -738,8 +738,8 @@ export default function App() {
             {callbackLogs.length === 0 ? (
               <p className="hint">
                 {callbackLogError
-                  ? `无法读取 Callback 日志：${callbackLogError}`
-                  : '当前部署尚未找到新的 Callback 事件。'}
+                  ? `Cannot read callback logs: ${callbackLogError}`
+                  : 'No callback events found for this deployment.'}
               </p>
             ) : (
               <ul>
@@ -758,10 +758,10 @@ export default function App() {
 
         <footer className="footer">
           <div>
-            <strong>Testnet only.</strong> tUSDC / tMEME 无价值；测试池由管理员 rebalance，不是真实 Uniswap。
+            <strong>Testnet only.</strong> tUSDC / tMEME have no value. The test pool is rebalanced by an admin and is not Uniswap.
           </div>
           <div>
-            这只限制 Vault 内资金与开仓入口，不控制用户的其他钱包。价格是 spot，不是生产级预言机。
+            This only constrains funds and entries inside the Vault, not the user's other wallets. Price is spot, not a production oracle.
           </div>
           <div className="footer-brand">TradeLock · powered by TradeGuard contracts</div>
         </footer>

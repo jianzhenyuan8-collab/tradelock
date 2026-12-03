@@ -1,0 +1,1 @@
+This is TradeLock, a live testnet Vault on Sepolia. The plan is fixed in the contract: twenty USDC per entry, a ninety percent stop, a one hundred fifty percent take-profit, three opens per day, and a five USDC daily loss budget.

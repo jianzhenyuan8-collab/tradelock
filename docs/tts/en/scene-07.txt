@@ -1,0 +1,1 @@
+But B can still close, and free USDC can still be withdrawn. The rule blocks new entries, not exits.
