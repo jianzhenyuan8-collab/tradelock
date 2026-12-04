@@ -40,7 +40,7 @@ flowchart LR
   Pair -->|Sync| System
   System --> Reactive
   Reactive -->|requestCallbackV_1_0| Proxy
-  Proxy -->|executeExit(reactive, id)| Callback
+  Proxy -->|executeExit| Callback
   Callback -->|exitFromCallback| Vault
 ```
 
@@ -79,21 +79,21 @@ sequenceDiagram
   participant V as TradeGuardVault
   participant R as RiskManager
   participant P as TestV2Pair
-  participant O as Omni System (Sepolia/Lasna)
+  participant O as Omni System
   participant X as TradeGuardReactive
   participant C as TradeGuardCallback
 
   U->>V: openPosition(minMemeOut)
   V->>R: authorizeOpen()
-  R-->>V: day/opens/loss/lock checks; opensToday++
+  R-->>V: day/opens/loss/lock checks, increment opensToday
   V->>P: transfer tUSDC + swap(0, memeOut, vault)
-  P-->>V: tMeme received; Sync
+  P-->>V: tMeme received, Sync
   V-->>O: PositionOpened(id, cost, meme)
   O-->>X: react(PositionOpened)
   X->>X: create watch(id, entryPrice)
   P-->>O: Sync(reserve0, reserve1)
   O-->>X: react(Sync)
-  X->>X: compute price; 90% / 150% band
+  X->>X: compute price, 90% / 150% band
   X->>O: requestCallbackV_1_0(executeExit(address(0), id))
   O-->>C: proxy delivery with injected Reactive sender
   C->>C: onlyServiceProvider + onlyCallbackSender
