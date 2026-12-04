@@ -96,7 +96,7 @@ deployments/         Deployed addresses, logs and broadcast receipts
   demo/              Latest successful instance: 20261204-022816
 frontend/            React/Vite Account / Trade Plan / Position Monitor
 site/                Static showcase (P3 five-screen page) + prebuilt console
-docs/                Architecture, security matrix, engineering audit, runbooks
+docs/                Architecture, security matrix, engineering audit, submission notes
 evidence/            Historical P3/P4 testnet reports and verification scripts
 media/               Demo video, SRTs, storyboard
 ```
@@ -219,7 +219,8 @@ in-kind exit. Tests run against mock Omni system/proxy contracts in one local
 EVM — they do not substitute for a testnet run.
 
 Current report: [`evidence/P1_P2_TEST_REPORT.md`](evidence/P1_P2_TEST_REPORT.md).
-Deployment steps and environment variables: [`docs/TESTNET_RUNBOOK.md`](docs/TESTNET_RUNBOOK.md).
+Deployment steps: run `tradeguard/scripts/deploy-demo.ps1`; current evidence is in
+[`deployments/demo/20261204-022816/`](deployments/demo/20261204-022816/).
 
 ## Scope and limits
 
