@@ -1,4 +1,4 @@
-#requires -Version 5.1
+﻿#requires -Version 5.1
 <#
 TradeLock / TradeGuard — P3 read-only on-chain evidence verifier.
 
@@ -22,7 +22,7 @@ $script:Failures = 0
 $script:Passes = 0
 
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
-$dataPath = Join-Path (Split-Path -Parent $here) 'scroll/v4-en/onchain.json'
+$dataPath = Join-Path (Split-Path -Parent $here) 'onchain.json'
 if (-not (Test-Path -LiteralPath $dataPath)) {
   Write-Host "onchain.json not found at $dataPath" -ForegroundColor Red
   exit 2
@@ -191,3 +191,6 @@ Write-Host ''
 Write-Host "Sepolia explorer: $($data.chains.sepolia.explorer)" -ForegroundColor DarkGray
 Write-Host "Lasna explorer:   $($data.chains.lasna.explorer)" -ForegroundColor DarkGray
 exit 0
+
+
+

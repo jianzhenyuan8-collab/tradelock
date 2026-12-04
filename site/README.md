@@ -1,15 +1,6 @@
-# TradeLock site
+﻿# TradeLock static site
 
-Static showcase and console bundle. No build step is required to view the site.
-
-```text
-index.html          redirects to scroll/v4-en/
-chain.js            read-only on-chain client (direct public RPC, CORS)
-serve.mjs           optional static server (also exposes /rpc/* read-only proxy)
-scroll/v4-en/       five-screen P3 historical showcase
-app/                prebuilt React console (copy of frontend/dist)
-scripts/            verify-onchain.ps1 — read-only receipt check
-```
+This folder is the runnable showcase + console bundle.
 
 ## Run
 
@@ -18,36 +9,43 @@ cd site
 node serve.mjs
 ```
 
-Open <http://127.0.0.1:8124/>. `serve.mjs` is only a convenience: the page also
-works from any static HTTP server because `chain.js` talks to the public RPCs
-directly. Opening `index.html` from `file://` does not work (ES modules and
-`fetch` need HTTP).
+Open:
 
-## Live reads and the snapshot
+- <http://127.0.0.1:8124/> 鈥?redirects to the five-screen showcase
+- <http://127.0.0.1:8124/scroll/v4-en/> 鈥?English showcase
+- <http://127.0.0.1:8124/app/> 鈥?React console
 
-`scroll/v4-en/` is the **P3 historical showcase** (2026-11-28). Its
-`onchain.json` is the acceptance snapshot. When the RPC is reachable the page
-cross-checks that snapshot against the old contracts and labels the result;
-when it is not, the page falls back to the snapshot and says so.
+`serve.mjs` also exposes the read-only `/rpc/sepolia` and `/rpc/lasna` proxy.
+The showcase needs it because public RPCs do not guarantee browser CORS; this
+is the only reason a Node process is required.
 
-The current deployment (20261204-022816) is shown by the React console in
-`app/`, not by the P3 showcase.
+## Read-only verifier
 
-## Optional RPC override
+The showcase's Verify chapter runs:
 
-To use a private endpoint or the bundled proxy, define this before `app.js`
-loads:
-
-```html
-<script>window.TRADELOCK_RPC = { sepolia: '/rpc/sepolia', lasna: '/rpc/lasna' };</script>
-```
-
-## Verify receipts
-
-```powershell
+```text
 cd site
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-onchain.ps1
 ```
 
-Requires Foundry's `cast`. The script reads `scroll/v4-en/onchain.json` and
-exits 0 only when every expected value and receipt matches. It never signs.
+It needs Foundry's `cast` on PATH. It only calls `eth_call` and
+`eth_getTransactionReceipt`; it never signs or broadcasts.
+
+## Historical note
+
+`scroll/v4-en/` is the **P3 historical showcase** (`onchain.json`, November 2026)
+and is labeled as such in the page copy. The current deployment is served by
+`/app/` and is configured in `frontend/.env.production`.
+
+## Layout
+
+```text
+site/
+鈹溾攢 chain.js
+鈹溾攢 onchain.json
+鈹溾攢 serve.mjs
+鈹溾攢 scripts/verify-onchain.ps1
+鈹溾攢 app/                    # built React console
+鈹斺攢 scroll/v4-en/           # five-screen showcase
+```
+

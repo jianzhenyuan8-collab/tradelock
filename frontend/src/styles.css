@@ -59,15 +59,6 @@ a { color: inherit; }
 .brand strong { display: block; font-size: 17px; letter-spacing: -0.04em; }
 .brand small { display: block; margin-top: 3px; font-size: 10px; letter-spacing: 0.12em; color: var(--ink-50); }
 .top-actions { display: flex; align-items: center; gap: 12px; }
-.showcase-link {
-  font-family: var(--mono);
-  font-size: 10px;
-  color: var(--ink-50);
-  text-decoration: none;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 2px;
-}
-.showcase-link:hover { color: var(--green); border-color: rgba(6, 118, 71, 0.3); }
 .network {
   padding: 6px 10px;
   border: 1px solid var(--line);

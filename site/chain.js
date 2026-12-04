@@ -1,9 +1,8 @@
 /**
  * TradeLock — read-only on-chain client.
  *
- * Reads go straight to public testnet RPCs (CORS-enabled). Override with
- * `window.TRADELOCK_RPC = { sepolia: '...', lasna: '...' }` before this module
- * loads if you need a private endpoint or a local proxy. No private key, no writes.
+ * All calls go through the local server's /rpc/<chain> proxy so the browser
+ * never needs CORS access to the public RPCs. No private key, no writes.
  */
 
 const SELECTOR = {
@@ -78,51 +77,22 @@ const addressFromWord = (data, index) => {
 
 const boolFromWord = (data, index) => wordAt(data, index) !== 0n;
 
-const RPC_URLS = {
-  sepolia: [
-    'https://ethereum-sepolia-rpc.publicnode.com',
-    'https://1rpc.io/sepolia',
-    'https://sepolia.gateway.tenderly.co',
-  ],
-  lasna: ['https://lasna-rpc.rnk.dev/'],
-};
-
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
 async function postJson(chain, payload) {
-  const override = globalThis.TRADELOCK_RPC && globalThis.TRADELOCK_RPC[chain];
-  const endpoints = override
-    ? (Array.isArray(override) ? override : [override])
-    : (RPC_URLS[chain] || []);
-  if (!endpoints.length) throw new Error(`No RPC endpoint configured for ${chain}`);
+  const response = await fetch(`/rpc/${chain}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
 
-  let lastError;
-  for (const endpoint of endpoints) {
-    for (let attempt = 0; attempt < 2; attempt += 1) {
-      try {
-        const response = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-
-        if (!response.ok) {
-          const detail = (await response.text()).slice(0, 240);
-          throw new Error(`RPC ${chain} ${response.status} at ${endpoint}: ${detail}`);
-        }
-
-        return await response.json();
-      } catch (error) {
-        lastError = error;
-        if (attempt === 0) await sleep(500);
-      }
-    }
+  if (!response.ok) {
+    throw new Error(`RPC proxy ${chain} returned ${response.status}`);
   }
 
-  throw lastError || new Error(`RPC ${chain} unavailable`);
+  const json = await response.json();
+  return json;
 }
 
-async function batch(chain, calls, chunkSize = 3) {
+async function batch(chain, calls, chunkSize = 10) {
   const results = [];
   for (let offset = 0; offset < calls.length; offset += chunkSize) {
     const chunk = calls.slice(offset, offset + chunkSize);
@@ -143,9 +113,6 @@ async function batch(chain, calls, chunkSize = 3) {
       if (item.error) throw new Error(`${chain} ${chunk[index].method}: ${item.error.message || JSON.stringify(item.error)}`);
       results.push(item.result);
     }
-
-    // Public testnet RPCs rate-limit bursts; keep chunks small and spaced.
-    if (offset + chunkSize < calls.length) await sleep(150);
   }
   return results;
 }

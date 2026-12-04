@@ -404,7 +404,7 @@ function renderHome() {
     if (label) label.textContent = locked ? 'Locked' : 'Can open';
   }
 
-  setText(el.homeReason, locked ? 'Two consecutive losses → permanent lock (P3 rule)' : 'Open is available');
+  setText(el.homeReason, locked ? 'Historical P3: two consecutive losses → permanent lock' : 'Historical P3: open is available');
   setLivePill(
     el.homeLive,
     isLive ? `Live · SEPOLIA #${snapshot.block}` : 'Snapshot · acceptance data',
@@ -1031,7 +1031,7 @@ async function boot() {
   } catch {
     el.topLive?.classList.add('is-snapshot');
     setLivePill(el.homeLive, 'Snapshot · data unavailable', true);
-    toast('Data failed to load: serve the folder over HTTP (node site/serve.mjs from the repo root).', 'bad');
+    toast('Data failed to load: open /scroll/ via node serve.mjs.', 'bad');
     document.body.classList.add('is-ready');
     setChapter('home');
   }

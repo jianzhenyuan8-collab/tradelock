@@ -43,10 +43,10 @@ cd ../site
 node serve.mjs
 ```
 
-Open <http://127.0.0.1:8124/>. The showcase also works from any static HTTP
-server because `site/chain.js` talks to the public RPCs directly; `serve.mjs`
-only adds convenience and an optional `/rpc/*` read-only proxy. Opening the HTML
-from `file://` does not work (ES modules need HTTP).
+Open <http://127.0.0.1:8124/>. Run the page through `serve.mjs`: `site/chain.js`
+uses the local `/rpc/*` read-only proxy because public RPCs are not guaranteed
+to allow browser CORS. Opening the HTML from `file://` does not work (ES modules
+need HTTP).
 
 For frontend development: `cd frontend && npm install && npm run dev` →
 <http://127.0.0.1:5174/>. Vite proxies `/rpc/*` to the public testnets.
@@ -178,7 +178,8 @@ of `frontend/dist/` used by the showcase's console links.
 - `site/index.html` redirects to the five-screen page;
 - `site/scroll/v4-en/` is the P3 historical showcase;
 - `site/app/` is the current console build;
-- `site/chain.js` reads public RPCs directly (`window.TRADELOCK_RPC` can override);
+- `site/chain.js` uses the local server's `/rpc/*` read-only proxy;
+- `site/scroll/v4-en/assets/orb.mp4` is the local H.264 orb motion (10 s loop);
 - `site/scripts/verify-onchain.ps1` re-checks the P3 snapshot with `cast`.
 
 ```bash

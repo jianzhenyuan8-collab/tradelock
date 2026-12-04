@@ -1,15 +1,14 @@
 const env = import.meta.env;
 
-// Addresses come from .env.production (committed; public testnet values only)
-// or from the hosting environment. No silent fallback to an older deployment:
-// a missing address surfaces a configuration error instead of plausible-but-wrong data.
+// Addresses must come from .env.production / hosting env. Do not silently
+// fall back to an older deployment: that makes a broken build look plausible.
 const address = (key) => (env[`VITE_${key}`] || '').trim();
 
 export const config = {
   chainId: Number(env.VITE_CHAIN_ID || 11155111),
   sepoliaRpc: (env.VITE_SEPOLIA_RPC || 'https://ethereum-sepolia-rpc.publicnode.com').trim(),
   lasnaRpc: (env.VITE_LASNA_RPC || 'https://lasna-rpc.rnk.dev').trim(),
-  fromBlock: Number(env.VITE_FROM_BLOCK || 12264648),
+  fromBlock: Number(env.VITE_FROM_BLOCK || 0),
   vault: address('VAULT'),
   risk: address('RISK'),
   usdc: address('USDC'),

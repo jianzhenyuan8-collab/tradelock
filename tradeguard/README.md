@@ -1,22 +1,32 @@
-# TradeGuard MVP — testnet only
+﻿# TradeGuard contracts
 
-One owner, one mintable `tUSDC`, one mintable `tMEME`, one administrator-controlled **V2-compatible test pool**. This pool is not Uniswap and the tokens have no value. The Vault buys 20 tUSDC of Meme per position through this fixed pair; no Router receives a Vault allowance. The Lasna contract watches `PositionOpened`, `PositionClosed`, and `Sync`, then asks for a Sepolia callback. The callback authenticates the Omni proxy and Reactive sender and rechecks the live position and pool price before selling.
+Solidity contracts for the TradeLock testnet MVP.
 
-## Local verification
+- `TradeGuardVault.sol` 鈥?holds tUSDC, opens and closes positions, keeps exit paths open.
+- `RiskManager.sol` 鈥?3 opens/day, 5 tUSDC daily loss budget, 300 s cooldown after two losing final closes in the test deployment.
+- `TradeGuardReactive.sol` 鈥?Lasna subscription/forwarding.
+- `TradeGuardCallback.sol` 鈥?Sepolia callback authentication and execution.
+- `TestV2Pair.sol` / `TestTokens.sol` 鈥?admin-controlled test harness, **not Uniswap**.
 
-Run `forge test --summary` from this directory. Tests use an Omni `MockSystem` at `0x8888…8888` and a `MockProxy`; they do not prove network deployment. `testRealEmittedLogsDriveSubscriptions` feeds real EVM logs into the local simulator. See `../evidence/LOCAL_TEST_REPORT.md`.
+## Verify
 
-Dependencies are vendored under `lib/`: `reactive-lib-omni` at upstream commit `3ade0dcf1d27e67e5783ef807e73a1b9e0c0cce8` (Reactive-Network/reactive-lib-omni) and `forge-std`. No submodule initialization is required; `forge build` works from a fresh clone.
+```bash
+forge test --summary
+```
 
-## Operational limits
+The repository vendors `forge-std` and `reactive-lib-omni` under `lib/`; no
+submodule initialization is required.
 
-- Opens: at most three per UTC day; exactly 20 tUSDC each; the owner must set a nonzero minimum Meme output.
-- Loss lock: two *closed positions* with negative total realized PnL start a cooldown (`Locked`, then `CooldownStarted`); `RiskManager.cooldown` is fixed at deploy time. The old P3 deployment was permanent; the current test deployment uses 300 seconds. Partial exits affect daily realized loss but only a final close affects the streak.
-- Daily loss: an open is rejected if realized losses today plus the planned 2 tUSDC stop budget exceed 5 tUSDC. A price gap or slippage can make realized loss exceed 5; exits are never blocked to enforce the budget. This is a pre-trade risk rule, not an absolute loss guarantee.
-- Auto exit: spot value of remaining Meme reaches 90% or 150% of its remaining cost. Callback checks price and remaining quantity again. It rejects execution with over 3% slippage against current spot; it emits `ExitFailed` and leaves the position open if execution fails.
-- Manual close, partial reduction and free tUSDC withdrawal work while locked. This MVP has atomic swaps and no pending order, so there is no order to cancel. Emergency in-kind withdrawal writes off the remaining cost as loss before returning Meme to the owner.
-- The test-pool admin can rebalance reserves using test tokens. This is deliberate for reproducible price events and is unsuitable for real money.
+## Important limits
+
+- Testnet only; tUSDC/tMEME have no value.
+- The price is an admin-controlled test-pool spot, not a production oracle.
+- The daily loss budget is a pre-trade reserve check, not an absolute loss cap.
+- The cooldown is deploy-configurable; the checked-in deployment evidence uses 300 s.
+- The Vault controls only funds inside itself, not the user's external wallet.
 
 ## Deployment
 
-See `../docs/TESTNET_RUNBOOK.md`. Deployment scripts hard stop on any chain other than Sepolia or Lasna. Do not use real USDC or mainnet funds.
+The latest successful evidence is in `../deployments/demo/20261204-022816/`.
+Deployment scripts are under `scripts/`; they hard stop outside Sepolia/Lasna.
+
