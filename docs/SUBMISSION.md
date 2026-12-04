@@ -22,9 +22,9 @@ wallets.
 ## What is already real
 
 - Fresh Sepolia/Lasna deployment: `deployments/demo/20261204-022816`
-- Full demo sequence recorded against it: opening, two losses → cooldown,
-  rejected third open (`status 0`, `LossStreakLock()`), exit after cooldown,
-  withdraw
+- Full demo sequence recorded against it: B at 7k, C/D at 10k, 9k auto-exits,
+  two losses → 300 s cooldown, rejected fourth open (`status 0`,
+  `LossStreakLock()`), close B after cooldown, withdraw
 - 55.9-second real screen recording: `media/TradeLock-demo-20261204-bilingual.mp4`
 - Real source, Lasna/Callback, exit and duplicate-callback receipts (P3
   historical evidence); Foundry: **24/24 local tests**
@@ -52,19 +52,19 @@ Check the exact live form fields; the typical set is:
 | Roadmap | plan builder, real oracle, account-level enforcement, multi-user factory |
 | License | MIT for code; third-party notices retained |
 
-## 60–90 second demo script
+## Recorded demo (55.9 s)
 
-1. **0–10s** — one-line problem + plan: “Your plan in a contract, not a dashboard.”
-2. **10–20s** — show the Account/Plan/Monitor frontend and Vault free balance.
-3. **20–40s** — open a position; show real tx hash and the Reactive watch.
-4. **40–55s** — TEST HARNESS price move → Lasna/Callback → auto exit; label
-   “TEST HARNESS, not a real DEX trade.”
-5. **55–70s** — two losses → cooldown; force a next open with `--gas-limit`;
-   show **status 0 / LossStreakLock** (or `DailyLossLimit`, label the reason
-   exactly).
-6. **70–85s** — existing position closes while cooling; withdraw.
-7. **85–90s** — boundary: Vault funds only; external wallets are not
-   controlled; real oracle/Safe are next.
+The delivered cut is 55.9 s; the original outline targeted 60–90 s.
+
+1. **0–4 s** — one-line problem + plan: “Your plan in a contract, not a dashboard.”
+2. **4–18 s** — Account / Plan / Position Monitor and Vault free balance.
+3. **18–23 s** — B at 7k, then C/D at 10k; show B entry 0.0704 and C/D 0.1005.
+4. **23–30 s** — TEST HARNESS 9k move → Lasna/Callback exits C/D; B stays open.
+5. **30–40 s** — two losses → 300 s cooldown; force the **fourth** open with
+   `--gas-limit`; show **status 0 / LossStreakLock**.
+6. **40–48 s** — Etherscan Fail, close B, withdraw free USDC.
+7. **48–56 s** — V4 event-flow / evidence page and end card; boundary: Vault
+   funds only, external wallets are not controlled; real oracle/Safe are next.
 
 ## Required before submitting
 

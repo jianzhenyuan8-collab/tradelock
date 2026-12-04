@@ -128,7 +128,7 @@ stateDiagram-v2
   Exiting --> Cooling: exits do not shorten the cooldown
 ```
 
-`opensToday`, `lossToday`, and `consecutiveLosses` reset on UTC day rollover. `lockUntil` is time-based: new opens are rejected while `block.timestamp < lockUntil`; after expiry, the next open clears the expired lock and the streak. The old deployed RiskManager used a permanent boolean and cannot be changed; a fresh deployment is required for the cooldown demo.
+`opensToday`, `lossToday`, and `consecutiveLosses` reset on UTC day rollover. `lockUntil` is time-based: new opens are rejected while `block.timestamp < lockUntil`; after expiry, the next open clears the expired lock and the streak. The P3 historical RiskManager used a permanent boolean; the current `20261204-022816` deployment uses the 300-second cooldown described here.
 
 ## 5. Main contracts
 
@@ -141,4 +141,8 @@ stateDiagram-v2
 | `TestV2Pair` | Sepolia | Reproducible V2-compatible test harness, not Uniswap |
 | `TestToken` | Sepolia | Valueless tUSDC/tMeme |
 
-The current real deployment and hashes are in `deployments/` and `evidence/P3_FINAL_REPORT.md`; the fresh 2026-12-02 instance is in `deployments/demo/20261202-034440/` and `evidence/demo/P4_DEPLOYMENT.md` (deployment complete; sequence/recording pending).
+The current deployment and receipts are in
+[`deployments/demo/20261204-022816/`](../deployments/demo/20261204-022816/);
+the recorded flow is complete (open B at 7k, C/D at 10k, 9k exits, cooldown,
+failed fourth open, close B and withdraw). The P3 deployment and its historical
+receipts are documented in [`evidence/P3_FINAL_REPORT.md`](../evidence/P3_FINAL_REPORT.md).

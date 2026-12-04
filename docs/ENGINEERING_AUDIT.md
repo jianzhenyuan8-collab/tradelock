@@ -129,7 +129,7 @@ For the fixed test pair, yes, with the stated limitations.
 - `minAmountOut` is enforced on open and manual close; the callback applies a 3% slippage floor against current spot.
 - `withdrawPositionInKind` writes off the full remaining cost as a loss; conservative, but not a market exit.
 
-**Limitations, not hidden:** this is **spot price from an admin-controlled V2 test double**, not a production TWAP/oracle. It can be manipulated by the test admin and is not suitable for real money. The 5 tUSDC daily budget is a pre-trade reserve check, not an absolute maximum loss; a gap/slippage can exceed it. The cooldown is 24h by default and configurable at deploy; the old deployed RiskManager is permanent.
+**Limitations, not hidden:** this is **spot price from an admin-controlled V2 test double**, not a production TWAP/oracle. It can be manipulated by the test admin and is not suitable for real money. The 5 tUSDC daily budget is a pre-trade reserve check, not an absolute maximum loss; a gap/slippage can exceed it. The test deployment uses a 300-second cooldown; the constructor is configurable (1 s–30 d) and production should use a longer value. The old P3 deployment is permanently locked and is not reused.
 
 ## 4. Findings
 
@@ -161,7 +161,7 @@ The Vault cannot control the owner's external wallet. The user can use other fun
 
 - Real Sepolia/Lasna testnet deployment with a real callback path (see `deployments/` and `evidence/P3_FINAL_REPORT.md`).
 - Real transaction hashes for take-profit, two loss exits, `Locked(2)`, failed third open (`status 0`, `LossStreakLock()`), and locked close/withdraw.
-- Local Foundry 14/14.
+- Local Foundry 24/24.
 - The **test pool is not Uniswap**, the **tokens are not real USDC**, and the **spot price is not a production oracle**. These caveats are repeated in the runbook and must remain in the demo.
 
 ## 6. P0 conclusion
