@@ -1,1 +1,0 @@
-Today this is Vault-level enforcement on a test harness. Next: a real price oracle, user-defined plans, and account-level enforcement.

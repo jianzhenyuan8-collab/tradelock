@@ -1,1 +1,0 @@
-This is not a disabled button. I force the transaction. The receipt is status zero, with Loss Streak Lock. The new entry is rejected on-chain.

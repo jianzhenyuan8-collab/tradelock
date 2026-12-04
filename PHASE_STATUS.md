@@ -8,7 +8,7 @@ Updated: 2026-12-04 (Asia/Shanghai)
 | P1 Security tests | complete | `tradeguard/test/TradeGuard.t.sol`; `docs/SECURITY_MATRIX.md`; 24/24 |
 | P2 Price/execution | complete (documented + tested) | `docs/SECURITY_MATRIX.md`; price/PnL tests |
 | P2.5 Cooldown | complete and deployed | `RiskManager.cooldown/lockUntil`; deployment `20261204-022816` uses 300 s; frontend cooldown UI |
-| P3 Frontend | complete (wallet write path exercised in the P4/P5 demo) | `frontend/`; React/Vite; direct chain reads; screenshots |
+| P3 Frontend | complete (wallet write path exercised in the P4/P5 demo) | `frontend/`; React/Vite; direct chain reads |
 | P4 Fresh demo deploy | complete | `deployments/demo/20261204-022816`; two-loss/cooldown/reject/exit sequence recorded |
 | P5 Real recording | complete | `media/TradeLock-demo-20261204-bilingual.mp4` (55.9 s, bilingual) |
 

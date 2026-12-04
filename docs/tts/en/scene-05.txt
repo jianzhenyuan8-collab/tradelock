@@ -1,1 +1,0 @@
-B stays open. Two losing closes trigger a three hundred second cooldown. A fourth open is now blocked by the contract.

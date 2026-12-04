@@ -99,7 +99,6 @@ site/                Static showcase (P3 five-screen page) + prebuilt console
 docs/                Architecture, security matrix, engineering audit, runbooks
 evidence/            Historical P3/P4 testnet reports and verification scripts
 media/               Demo video, SRTs, storyboard
-video/               ARCHIVE: previous 108-second concept film
 ```
 
 ## Current deployment — `20261204-022816`
@@ -259,15 +258,7 @@ Deployment steps and environment variables: [`docs/TESTNET_RUNBOOK.md`](docs/TES
   **不会重置每日 5 tUSDC 亏损预算**；同一 UTC 日内若预算已用完，仍会被
   `DailyLossLimit` 拒绝。`TooManyPositions` 需要先平掉一个仓位。
 
-## Archive film
-
-`video/final_TradeLock_108s.mp4` — *The Fourth Tap*, 108.1 s, 1920×1080, 30 fps,
-16 shots, drawn in code (DrawAI / Remotion). It is a **concept film**, not a
-recording of the product; do not present it as the current demo. Credits:
-[`video/CREDITS.md`](video/CREDITS.md), QA: [`video/QA.md`](video/QA.md).
-
 ## License
 
-Code is [MIT](LICENSE). Third-party libraries and film assets keep their own
-licences — see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and
-[`video/CREDITS.md`](video/CREDITS.md), including the CC-BY music and SFX.
+Code is [MIT](LICENSE). Third-party libraries keep their own licences — see
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

@@ -52,9 +52,6 @@ Check the exact live form fields; the typical set is:
 | Roadmap | plan builder, real oracle, account-level enforcement, multi-user factory |
 | License | MIT for code; third-party notices retained |
 
-Do **not** use the old 108-second concept film as the real demo. It is archived
-under `video/` and is not the P5 recording.
-
 ## 60–90 second demo script
 
 1. **0–10s** — one-line problem + plan: “Your plan in a contract, not a dashboard.”
